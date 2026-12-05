@@ -36,15 +36,6 @@ function avatarURL(seed) {
 return https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)};
 }
 
-let profiles = JSON.parse(localStorage.getItem(“uaeTVProfiles”) || “[]”);
-
-profiles.forEach(profile => {
-if (profile.isKids === undefined) profile.isKids = false;
-});
-
-let currentProfile = localStorage.getItem(“uaeTVCurrentProfile”);
-let parentPIN = localStorage.getItem(“uaeTVParentPIN”);
-
 const splashScreen = document.querySelector(”#splashScreen”);
 const profilesScreen = document.querySelector(”#profilesScreen”);
 const profilesList = document.querySelector(”#profilesList”);
@@ -52,11 +43,21 @@ const app = document.querySelector(”#app”);
 const container = document.querySelector(”.movies”);
 const search = document.querySelector(”#search”);
 
-const style = document.createElement(“style”);
+let profiles = [];
 
-style.textContent = .profiles-screen { min-height: 100vh; background: #080808; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 15px; text-align: center; } .profiles-screen h1 { color: #e50914; font-size: 38px; margin-bottom: 20px; } .profiles-screen h2 { margin-bottom: 30px; } .profiles-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 30px; } .profile-card { width: 140px; background: transparent; border: 2px solid transparent; border-radius: 14px; padding: 10px; color: white; cursor: pointer; } .profile-card:hover, .profile-card:focus { border-color: #e50914; outline: none; } .profile-avatar { width: 100px; height: 100px; border-radius: 14px; background: #252525; margin: auto auto 10px; overflow: hidden; } .profile-avatar img { width: 100%; height: 100%; } .profile-name { font-size: 17px; margin-bottom: 10px; } .profile-edit { background: #333; color: white; border: none; border-radius: 6px; padding: 8px 15px; cursor: pointer; } #addProfile, #saveProfile { background: #e50914; color: white; border: none; padding: 13px 25px; border-radius: 8px; cursor: pointer; } .avatar-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0; } .avatar-option { width: 70px; height: 70px; background: #252525; border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; } .avatar-option img { width: 100%; } .avatar-option.selected { border-color: #e50914; } .profile-form input { padding: 12px; border-radius: 8px; border: 1px solid #555; background: #222; color: white; margin: 10px; } .kids-setting { margin: 15px; color: white; } #changeProfile { background: #292929; color: white; border: 1px solid #444; padding: 10px 15px; border-radius: 8px; cursor: pointer; } .kids-banner { background: #172b45; color: white; padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: center; } .movie { cursor: pointer; } .movie-details { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; padding: 20px; } .movie-details.active { display: flex; } .details-box { background: #181818; border: 1px solid #333; border-radius: 15px; max-width: 750px; width: 100%; padding: 25px; position: relative; } .details-box img { width: 190px; max-height: 270px; object-fit: cover; border-radius: 10px; } .details-box button { background: #e50914; color: white; border: none; border-radius: 7px; padding: 12px 25px; cursor: pointer; margin-top: 15px; } .close-details { position: absolute; top: 12px; left: 15px; background: #333 !important; } [hidden] { display: none !important; } @media(max-width:600px) { .profile-avatar { width: 90px; height: 90px; } .profile-card { width: 120px; } .details-box img { width: 140px; } };
+try {
+profiles = JSON.parse(localStorage.getItem(“uaeTVProfiles”) || “[]”);
+if (!Array.isArray(profiles)) profiles = [];
+} catch {
+profiles = [];
+}
 
-document.head.appendChild(style);
+profiles.forEach(profile => {
+if (profile.isKids === undefined) profile.isKids = false;
+});
+
+let currentProfile = localStorage.getItem(“uaeTVCurrentProfile”);
+let parentPIN = localStorage.getItem(“uaeTVParentPIN”);
 
 function saveProfiles() {
 localStorage.setItem(“uaeTVProfiles”, JSON.stringify(profiles));
@@ -66,6 +67,171 @@ function getCurrentProfile() {
 return profiles.find(profile => profile.id === currentProfile);
 }
 
+// تنسيق الملفات الشخصية
+const style = document.createElement(“style”);
+
+style.textContent = `
+.profiles-screen {
+min-height: 100vh;
+background: #080808;
+color: white;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 30px 15px;
+text-align: center;
+}
+
+.profiles-list {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 20px;
+margin-bottom: 30px;
+}
+
+.profile-card {
+width: 140px;
+background: transparent;
+border: 2px solid transparent;
+border-radius: 14px;
+padding: 10px;
+color: white;
+cursor: pointer;
+}
+
+.profile-card:hover,
+.profile-card:focus {
+border-color: #e50914;
+outline: none;
+}
+
+.profile-avatar {
+width: 100px;
+height: 100px;
+border-radius: 14px;
+background: #252525;
+margin: auto auto 10px;
+overflow: hidden;
+}
+
+.profile-avatar img {
+width: 100%;
+height: 100%;
+}
+
+.profile-name {
+font-size: 17px;
+margin-bottom: 10px;
+}
+
+.profile-edit {
+background: #333;
+color: white;
+border-radius: 6px;
+padding: 8px 15px;
+}
+
+.avatar-picker {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 10px;
+margin: 20px 0;
+}
+
+.avatar-option {
+width: 70px;
+height: 70px;
+background: #252525;
+border: 2px solid transparent;
+border-radius: 12px;
+overflow: hidden;
+}
+
+.avatar-option img {
+width: 100%;
+height: 100%;
+}
+
+.avatar-option.selected {
+border-color: #e50914;
+}
+
+.profile-form input {
+padding: 12px;
+border-radius: 8px;
+border: 1px solid #555;
+background: #222;
+color: white;
+margin: 10px;
+}
+
+.kids-setting {
+margin: 15px;
+color: white;
+}
+
+.movie {
+cursor: pointer;
+}
+
+.movie-details {
+position: fixed;
+inset: 0;
+z-index: 9999;
+background: rgba(0,0,0,.92);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+
+.movie-details.active {
+display: flex;
+}
+
+.details-box {
+background: #181818;
+border: 1px solid #333;
+border-radius: 15px;
+max-width: 750px;
+width: 100%;
+padding: 25px;
+position: relative;
+}
+
+.details-box img {
+width: 190px;
+max-height: 270px;
+object-fit: cover;
+border-radius: 10px;
+}
+
+.details-box button {
+background: #e50914;
+color: white;
+border-radius: 7px;
+padding: 12px 25px;
+margin-top: 15px;
+}
+
+.close-details {
+position: absolute;
+top: 12px;
+left: 15px;
+background: #333 !important;
+}
+
+[hidden] {
+display: none !important;
+}
+`;
+
+document.head.appendChild(style);
+
+// عرض الملفات الشخصية
 function displayProfiles() {
 profilesList.innerHTML = “”;
 
@@ -94,37 +260,48 @@ profilesList.appendChild(card);
 });
 }
 
+// إنشاء أو تعديل ملف شخصي
 function profileForm(existing = null) {
 const form = document.createElement(“div”);
 form.className = “profile-form”;
 
 let selectedAvatar = existing ? existing.avatar : avatars[0];
 
-form.innerHTML = <h2>${existing ? "تعديل الملف الشخصي" : "ملف شخصي جديد"}</h2> <input id="profileName" placeholder="اكتب الاسم"> <div class="avatar-picker"></div> <label class="kids-setting"> <input type="checkbox" id="kidsMode"> تفعيل وضع الأطفال 🧒 </label> <br> <button id="saveProfile">حفظ</button> <button id="cancelProfile">إلغاء</button>;
+form.innerHTML = `
+${existing ? “تعديل الملف الشخصي” : “ملف شخصي جديد”}
+<label class="kids-setting">
+  <input type="checkbox" id="kidsMode">
+  تفعيل وضع الأطفال 🧒
+</label>
+<button id="saveProfile">حفظ</button>
+<button id="cancelProfile">إلغاء</button>
+
+`;
 
 profilesList.innerHTML = “”;
 profilesList.appendChild(form);
 
 const nameInput = form.querySelector(”#profileName”);
 const kidsCheckbox = form.querySelector(”#kidsMode”);
+const picker = form.querySelector(”.avatar-picker”);
 
 nameInput.value = existing ? existing.name : “”;
 kidsCheckbox.checked = existing ? !!existing.isKids : false;
-
-const picker = form.querySelector(”.avatar-picker”);
 
 avatars.forEach(seed => {
 const option = document.createElement(“button”);
 option.type = “button”;
 option.className = “avatar-option”;
 
-if (seed === selectedAvatar) option.classList.add("selected");
+if (seed === selectedAvatar) {
+  option.classList.add("selected");
+}
 option.innerHTML = `<img src="${avatarURL(seed)}" alt="">`;
 option.onclick = () => {
   selectedAvatar = seed;
-  picker.querySelectorAll(".avatar-option").forEach(item =>
-    item.classList.remove("selected")
-  );
+  picker.querySelectorAll(".avatar-option").forEach(item => {
+    item.classList.remove("selected");
+  });
   option.classList.add("selected");
 };
 picker.appendChild(option);
@@ -178,14 +355,19 @@ if (profiles.length >= 6) {
 alert(“الحد الأقصى 6 ملفات شخصية.”);
 return;
 }
+
 profileForm();
 };
 
 function editProfile(id) {
 const profile = profiles.find(item => item.id === id);
-if (profile) profileForm(profile);
+
+if (profile) {
+profileForm(profile);
+}
 }
 
+// اختيار الملف الشخصي
 function selectProfile(id) {
 currentProfile = id;
 localStorage.setItem(“uaeTVCurrentProfile”, id);
@@ -195,6 +377,7 @@ app.hidden = false;
 
 const profile = getCurrentProfile();
 const oldBanner = document.querySelector(”.kids-banner”);
+
 if (oldBanner) oldBanner.remove();
 
 if (profile && profile.isKids) {
@@ -212,10 +395,12 @@ const profile = getCurrentProfile();
 
 if (profile && profile.isKids) {
 const pin = prompt(“أدخل PIN ولي الأمر للخروج من وضع الأطفال:”);
+
 if (pin !== parentPIN) {
-alert(“رقم PIN غير صحيح.”);
-return;
+  alert("رقم PIN غير صحيح.");
+  return;
 }
+
 }
 
 app.hidden = true;
@@ -251,11 +436,17 @@ container.innerHTML = “ما حصلنا أفلام.”;
 return;
 }
 
-container.innerHTML = list.map(movie => <div class="movie" data-index="${movies.indexOf(movie)}"> <img src="${movie.image}" alt="${movie.title}"> <h3>${movie.title}</h3> <p>${movie.year}</p> </div>).join(””);
+container.innerHTML = list.map(movie => <div class="movie" data-index="${movies.indexOf(movie)}"> <img src="${movie.image}" alt="${movie.title}"> <h3></h3> <p></p> </div>).join(””);
+
+container.querySelectorAll(”.movie”).forEach((card, index) => {
+card.querySelector(“h3”).textContent = list[index].title;
+card.querySelector(“p”).textContent = list[index].year;
+});
 }
 
 container.addEventListener(“click”, event => {
 const card = event.target.closest(”.movie”);
+
 if (!card) return;
 
 const movie = movies[Number(card.dataset.index)];
@@ -282,9 +473,12 @@ modal.classList.remove(“active”);
 };
 
 modal.addEventListener(“click”, event => {
-if (event.target === modal) modal.classList.remove(“active”);
+if (event.target === modal) {
+modal.classList.remove(“active”);
+}
 });
 
+// البحث
 if (search) {
 search.addEventListener(“input”, () => {
 const query = search.value.trim().toLowerCase();
@@ -299,7 +493,7 @@ displayMovies(results);
 });
 }
 
-// تشغيل شاشة البداية أولاً
+// تشغيل شاشة البداية
 profilesScreen.hidden = true;
 app.hidden = true;
 
@@ -319,5 +513,4 @@ if (currentProfile && profiles.some(profile => profile.id === currentProfile)) {
 }
 
 }, 850);
-
 }, 2500);
