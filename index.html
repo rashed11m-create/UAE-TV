@@ -6,9 +6,7 @@
   <title>UAE TV</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
   <header>
     <h1>🇦🇪 UAE TV</h1>
     <nav>
@@ -17,29 +15,29 @@
       <a href="#coming">قريباً</a>
     </nav>
   </header>
-
   <main>
     <section class="hero" id="home">
       <h2>مرحباً بك في UAE TV</h2>
       <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
-      <a href="#movies" class="button">استكشف الأفلام</a>
     </section>
-
     <section id="movies">
       <h2>🎬 الأفلام</h2>
+      <input
+        type="search"
+        id="search"
+        placeholder="ابحث عن فيلم..."
+        aria-label="البحث عن فيلم"
+      >
       <div class="movies"></div>
     </section>
-
     <section id="coming">
       <h2>قريباً على UAE TV</h2>
       <p>ترقبوا المزيد من الأفلام قريباً</p>
     </section>
   </main>
-
   <footer>
     <p>© 2026 UAE TV</p>
   </footer>
-
   <script src="script.js"></script>
 </body>
 </html>
