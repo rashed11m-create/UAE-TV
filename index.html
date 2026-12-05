@@ -5,141 +5,253 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
   <title>UAE TV</title>
+
   <link rel="stylesheet" href="style.css">
+
   <style>
+    /* Splash Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #080808;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
     .splash-logo {
       text-align: center;
-      animation: logoEntrance 1.5s ease forwards;
+      animation: logoEntrance 1.2s ease;
     }
+
+    /* UAE Flag - Correct Direction */
     .uae-flag {
       display: flex;
-      width: 150px;
-      height: 85px;
+      flex-direction: row;
+      direction: ltr;
+      width: 110px;
+      height: 66px;
       margin: 0 auto 25px;
       overflow: hidden;
-      border-radius: 8px;
-      box-shadow: 0 0 30px #e5091466;
+      border-radius: 5px;
+      box-shadow: 0 5px 25px #000;
     }
+
     .uae-flag .red {
-      width: 35%;
+      width: 25%;
+      height: 100%;
       background: #ff0000;
     }
+
     .uae-flag .stripes {
-      flex: 1;
+      width: 75%;
+      height: 100%;
       display: flex;
       flex-direction: column;
     }
-    .uae-flag .green {
-      flex: 1;
-      background: #00732f;
-    }
-    .uae-flag .white {
-      flex: 1;
-      background: #fff;
-    }
+
+    .uae-flag .green,
+    .uae-flag .white,
     .uae-flag .black {
       flex: 1;
-      background: #000;
+      width: 100%;
     }
+
+    .uae-flag .green {
+      background: #00843d;
+    }
+
+    .uae-flag .white {
+      background: #ffffff;
+    }
+
+    .uae-flag .black {
+      background: #000000;
+    }
+
     .logo-title {
-      font-size: clamp(55px, 12vw, 100px);
-      font-weight: 900;
-      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       direction: ltr;
-      text-shadow: 0 0 25px #e5091488;
+      font-size: 55px;
+      font-weight: 900;
+      letter-spacing: -3px;
     }
+
     .logo-title span:first-child {
       color: white;
     }
-    .logo-title span:last-child {
+
+    .logo-title span:nth-child(2) {
       color: #e50914;
     }
+
     .logo-play {
-      display: inline-flex;
-      width: 55px;
-      height: 55px;
-      align-items: center;
-      justify-content: center;
-      margin-left: 12px;
-      background: #e50914;
-      color: white;
-      border-radius: 50%;
-      font-size: 25px;
-      vertical-align: middle;
+      color: #e50914;
+      font-size: 32px;
+      margin-left: 5px;
     }
+
     .logo-tagline {
-      color: #ccc;
-      font-size: 18px;
-      margin-top: 20px;
+      color: #aaa;
+      font-size: 14px;
+      margin-top: 12px;
     }
+
     @keyframes logoEntrance {
       from {
         opacity: 0;
-        transform: scale(.65);
-        filter: blur(15px);
+        transform: scale(.75);
       }
       to {
         opacity: 1;
         transform: scale(1);
-        filter: blur(0);
       }
     }
   </style>
 </head>
+
 <body>
-  <!-- شاشة البداية -->
+
+  <!-- Splash Screen -->
   <div id="splashScreen" class="splash-screen">
     <div class="splash-logo">
+
       <div class="uae-flag">
         <div class="red"></div>
+
         <div class="stripes">
           <div class="green"></div>
           <div class="white"></div>
           <div class="black"></div>
         </div>
       </div>
-  <div class="logo-title">
-    <span>UAE</span><span>TV</span>
-    <span class="logo-play">▶</span>
+
+      <div class="logo-title">
+        <span>UAE</span>
+        <span>TV</span>
+        <span class="logo-play">▶</span>
+      </div>
+
+      <p class="logo-tagline">
+        أفلام • مسلسلات • متعة بلا حدود
+      </p>
+
+    </div>
   </div>
-  <p class="logo-tagline">أفلام • مسلسلات • متعة بلا حدود</p>
-</div>
+
+  <!-- Main App -->
+  <div id="app">
+
+    <!-- Profiles Screen -->
+    <section id="profilesScreen" class="screen">
+      <header class="top-header">
+        <h1>UAE <span>TV</span></h1>
+      </header>
+
+      <div class="profiles-container">
+        <h2>من يشاهد الآن؟</h2>
+
+        <div id="profilesList" class="profiles-list"></div>
+
+        <button id="addProfileBtn" class="primary-btn">
+          + إضافة ملف شخصي
+        </button>
+
+        <form id="profileForm" class="profile-form" hidden>
+          <input
+            type="text"
+            id="profileName"
+            placeholder="اسم الملف الشخصي"
+            maxlength="20"
+          >
+
+          <div class="avatar-picker"></div>
+
+          <label>
+            <input type="checkbox" id="kidsMode">
+            وضع الأطفال
+          </label>
+
+          <button type="submit" class="primary-btn">
+            حفظ
+          </button>
+
+          <button type="button" id="cancelProfileBtn">
+            إلغاء
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Home Screen -->
+    <section id="homeScreen" class="screen" hidden>
+
+      <header class="main-header">
+        <h1>UAE <span>TV</span></h1>
+
+        <nav>
+          <button data-section="home">الرئيسية</button>
+          <button data-section="movies">الأفلام</button>
+          <button data-section="series">المسلسلات</button>
+        </nav>
+
+        <button id="switchProfileBtn">
+          الحساب
+        </button>
+      </header>
+
+      <main>
+
+        <section class="hero-section">
+          <div class="hero-content">
+            <h2>عالمك الترفيهي يبدأ هنا</h2>
+            <p>اكتشف الأفلام والمسلسلات في UAE TV</p>
+          </div>
+        </section>
+
+        <div class="search-container">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="ابحث عن فيلم أو مسلسل..."
+          >
+        </div>
+
+        <section class="content-section">
+          <h2>أضيف حديثاً</h2>
+          <div id="moviesContainer" class="movies-grid"></div>
+        </section>
+
+        <section class="content-section">
+          <h2>المسلسلات</h2>
+          <div id="seriesContainer" class="movies-grid"></div>
+        </section>
+
+      </main>
+
+    </section>
+
+    <!-- Movie Details -->
+    <div id="movieModal" class="modal" hidden>
+      <div class="modal-content">
+        <button id="closeModalBtn">✕</button>
+        <div id="movieDetails"></div>
+      </div>
+    </div>
+
   </div>
-  <!-- اختيار الملفات الشخصية -->
-  <div id="profilesScreen" class="profiles-screen" hidden>
-    <h1>🇦🇪 UAE TV</h1>
-    <h2>من يشاهد الآن؟</h2>
-    <div id="profilesList" class="profiles-list"></div>
-    <button id="addProfile">+ إضافة ملف شخصي</button>
-  </div>
-  <!-- الصفحة الرئيسية -->
-  <div id="app" hidden>
-    <header>
-      <h1>🇦🇪 UAE TV</h1>
-  <div class="top-search">
-    <span>🔍</span>
-    <input id="search" type="search" placeholder="ابحث عن فيلم أو مسلسل...">
-  </div>
-  <button id="changeProfile">تغيير الملف</button>
-</header>
-<main>
-  <section class="hero" id="home">
-    <h2>مرحباً بك في UAE TV</h2>
-    <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
-  </section>
-  <section id="movies">
-    <h2>🎬 الأفلام</h2>
-    <div class="movies"></div>
-  </section>
-  <section id="coming">
-    <h2>قريباً على UAE TV</h2>
-    <p>ترقبوا المزيد من الأفلام والمسلسلات قريباً</p>
-  </section>
-</main>
-<footer>
-  <p>© 2026 UAE TV</p>
-</footer>
-  </div>
+
   <script src="script.js"></script>
+
 </body>
 </html>
