@@ -9,11 +9,15 @@
 <body>
   <header>
     <h1>🇦🇪 UAE TV</h1>
-    <nav>
-      <a href="#home">الرئيسية</a>
-      <a href="#movies">الأفلام</a>
-      <a href="#coming">قريباً</a>
-    </nav>
+    <div class="top-search">
+      <span>🔍</span>
+      <input
+        type="search"
+        id="search"
+        placeholder="ابحث عن فيلم أو مسلسل..."
+        aria-label="البحث"
+      >
+    </div>
   </header>
   <main>
     <section class="hero" id="home">
@@ -22,12 +26,6 @@
     </section>
     <section id="movies">
       <h2>🎬 الأفلام</h2>
-      <input
-        type="search"
-        id="search"
-        placeholder="ابحث عن فيلم..."
-        aria-label="البحث عن فيلم"
-      >
       <div class="movies"></div>
     </section>
     <section id="coming">
