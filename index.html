@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
   <title>UAE TV</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -10,26 +11,37 @@
 
   <!-- شاشة البداية -->
   <div id="splashScreen" class="splash-screen">
-    <img src="splash.png" alt="UAE TV Logo">
+    <img
+      src="https://raw.githubusercontent.com/rashed11m-create/UAE-TV/main/splash.png"
+      alt="UAE TV Logo"
+    >
   </div>
 
-  <!-- اختيار الملف الشخصي -->
+  <!-- اختيار الملفات الشخصية -->
   <div id="profilesScreen" class="profiles-screen" hidden>
     <h1>🇦🇪 UAE TV</h1>
     <h2>من يشاهد الآن؟</h2>
+
     <div id="profilesList" class="profiles-list"></div>
+
     <button id="addProfile">+ إضافة ملف شخصي</button>
   </div>
 
   <!-- الصفحة الرئيسية -->
   <div id="app" hidden>
+
     <header>
       <h1>🇦🇪 UAE TV</h1>
+
       <div class="top-search">
         <span>🔍</span>
-        <input id="search" type="search"
-          placeholder="ابحث عن فيلم أو مسلسل...">
+        <input
+          id="search"
+          type="search"
+          placeholder="ابحث عن فيلم أو مسلسل..."
+        >
       </div>
+
       <button id="changeProfile">تغيير الملف</button>
     </header>
 
@@ -46,13 +58,14 @@
 
       <section id="coming">
         <h2>قريباً على UAE TV</h2>
-        <p>ترقبوا المزيد من الأفلام قريباً</p>
+        <p>ترقبوا المزيد من الأفلام والمسلسلات قريباً</p>
       </section>
     </main>
 
     <footer>
       <p>© 2026 UAE TV</p>
     </footer>
+
   </div>
 
   <script src="script.js"></script>
