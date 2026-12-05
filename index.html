@@ -7,35 +7,41 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
+  <!-- شاشة اختيار الملفات الشخصية -->
+  <div id="profilesScreen" class="profiles-screen">
     <h1>🇦🇪 UAE TV</h1>
-    <div class="top-search">
-      <span>🔍</span>
-      <input
-        type="search"
-        id="search"
-        placeholder="ابحث عن فيلم أو مسلسل..."
-        aria-label="البحث"
-      >
-    </div>
-  </header>
-  <main>
-    <section class="hero" id="home">
-      <h2>مرحباً بك في UAE TV</h2>
-      <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
-    </section>
-    <section id="movies">
-      <h2>🎬 الأفلام</h2>
-      <div class="movies"></div>
-    </section>
-    <section id="coming">
-      <h2>قريباً على UAE TV</h2>
-      <p>ترقبوا المزيد من الأفلام قريباً</p>
-    </section>
-  </main>
-  <footer>
-    <p>© 2026 UAE TV</p>
-  </footer>
+    <h2>من يشاهد الآن؟</h2>
+    <div id="profilesList" class="profiles-list"></div>
+    <button id="addProfile">+ إضافة ملف شخصي</button>
+  </div>
+  <!-- الصفحة الرئيسية -->
+  <div id="app" hidden>
+    <header>
+      <h1>🇦🇪 UAE TV</h1>
+      <div class="top-search">
+        <span>🔍</span>
+        <input id="search" type="search" placeholder="ابحث عن فيلم أو مسلسل...">
+      </div>
+      <button id="changeProfile">تغيير الملف</button>
+    </header>
+    <main>
+      <section class="hero" id="home">
+        <h2>مرحباً بك في UAE TV</h2>
+        <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
+      </section>
+      <section id="movies">
+        <h2>🎬 الأفلام</h2>
+        <div class="movies"></div>
+      </section>
+      <section id="coming">
+        <h2>قريباً على UAE TV</h2>
+        <p>ترقبوا المزيد من الأفلام قريباً</p>
+      </section>
+    </main>
+    <footer>
+      <p>© 2026 UAE TV</p>
+    </footer>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>
