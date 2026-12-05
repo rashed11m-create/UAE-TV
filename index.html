@@ -1,115 +1,45 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UAE TV</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#090909;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:25px 6%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:#111;
- border-bottom:2px solid #e50914;
-}
-.logo{font-size:30px;font-weight:bold}
-.logo span{color:#e50914}
-nav{display:flex;gap:20px}
-nav a{color:white;text-decoration:none}
-.hero{
- padding:90px 7%;
- background:linear-gradient(90deg,#090909,#400509);
- min-height:350px;
- display:flex;
- flex-direction:column;
- justify-content:center;
-}
-.hero h1{font-size:55px;margin:0 0 15px}
-.hero p{font-size:19px;color:#ccc}
-button{
- background:#e50914;
- color:white;
- border:0;
- padding:14px 28px;
- border-radius:5px;
- font-size:17px;
- cursor:pointer;
-}
-section{padding:25px 6%}
-section h2{border-right:4px solid #e50914;padding-right:12px}
-.movies{
- display:grid;
- grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
- gap:18px;
-}
-.movie{
- background:#181818;
- border-radius:9px;
- overflow:hidden;
- cursor:pointer;
-}
-.movie img{
- width:100%;
- height:210px;
- object-fit:cover;
-}
-.movie h3{padding:0 10px;font-size:15px}
-footer{text-align:center;padding:30px;color:#777}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UAE TV</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<header>
-<div class="logo">UAE <span>TV</span></div>
-<nav>
-<a href="#">الرئيسية</a>
-<a href="#movies">الأفلام</a>
-<a href="#coming">قريباً</a>
-</nav>
-</header>
+  <header>
+    <h1>🇦🇪 UAE TV</h1>
+    <nav>
+      <a href="#home">الرئيسية</a>
+      <a href="#movies">الأفلام</a>
+      <a href="#coming">قريباً</a>
+    </nav>
+  </header>
 
-<div class="hero">
-<h1>مرحباً بك في UAE TV</h1>
-<p>عالم الأفلام العربية بين يديك</p>
-<div><button onclick="document.getElementById('movies').scrollIntoView()">استكشف الأفلام</button></div>
-</div>
+  <main>
+    <section class="hero" id="home">
+      <h2>مرحباً بك في UAE TV</h2>
+      <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
+      <a href="#movies" class="button">استكشف الأفلام</a>
+    </section>
 
-<section id="movies">
-<h2>🎬 الأفلام العربية</h2>
-<div class="movies" id="movieList"></div>
-</section>
+    <section id="movies">
+      <h2>🎬 الأفلام</h2>
+      <div class="movies"></div>
+    </section>
 
-<section id="coming">
-<h2>⏳ قريباً</h2>
-<p>ترقبوا إضافاتنا القادمة.</p>
-</section>
+    <section id="coming">
+      <h2>قريباً على UAE TV</h2>
+      <p>ترقبوا المزيد من الأفلام قريباً</p>
+    </section>
+  </main>
 
-<footer>© 2026 UAE TV</footer>
+  <footer>
+    <p>© 2026 UAE TV</p>
+  </footer>
 
-<script>
-const movies=[
-["فيلم تجريبي 1","https://placehold.co/300x450/222/fff?text=UAE+TV"],
-["فيلم تجريبي 2","https://placehold.co/300x450/333/fff?text=UAE+TV"],
-["فيلم تجريبي 3","https://placehold.co/300x450/444/fff?text=UAE+TV"]
-];
-
-document.getElementById("movieList").innerHTML=
-movies.map(m=>`
-<div class="movie">
-<img src="${m[1]}" alt="${m[0]}">
-<h3>${m[0]}</h3>
-</div>`).join("");
-</script>
-
+  <script src="script.js"></script>
 </body>
 </html>
