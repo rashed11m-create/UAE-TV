@@ -67,167 +67,10 @@ function getCurrentProfile() {
 return profiles.find(profile => profile.id === currentProfile);
 }
 
-// تنسيق الملفات الشخصية
+// تنسيق إضافي
 const style = document.createElement(“style”);
 
-style.textContent = `
-.profiles-screen {
-min-height: 100vh;
-background: #080808;
-color: white;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-padding: 30px 15px;
-text-align: center;
-}
-
-.profiles-list {
-display: flex;
-flex-wrap: wrap;
-justify-content: center;
-gap: 20px;
-margin-bottom: 30px;
-}
-
-.profile-card {
-width: 140px;
-background: transparent;
-border: 2px solid transparent;
-border-radius: 14px;
-padding: 10px;
-color: white;
-cursor: pointer;
-}
-
-.profile-card:hover,
-.profile-card:focus {
-border-color: #e50914;
-outline: none;
-}
-
-.profile-avatar {
-width: 100px;
-height: 100px;
-border-radius: 14px;
-background: #252525;
-margin: auto auto 10px;
-overflow: hidden;
-}
-
-.profile-avatar img {
-width: 100%;
-height: 100%;
-}
-
-.profile-name {
-font-size: 17px;
-margin-bottom: 10px;
-}
-
-.profile-edit {
-background: #333;
-color: white;
-border-radius: 6px;
-padding: 8px 15px;
-}
-
-.avatar-picker {
-display: flex;
-flex-wrap: wrap;
-justify-content: center;
-gap: 10px;
-margin: 20px 0;
-}
-
-.avatar-option {
-width: 70px;
-height: 70px;
-background: #252525;
-border: 2px solid transparent;
-border-radius: 12px;
-overflow: hidden;
-}
-
-.avatar-option img {
-width: 100%;
-height: 100%;
-}
-
-.avatar-option.selected {
-border-color: #e50914;
-}
-
-.profile-form input {
-padding: 12px;
-border-radius: 8px;
-border: 1px solid #555;
-background: #222;
-color: white;
-margin: 10px;
-}
-
-.kids-setting {
-margin: 15px;
-color: white;
-}
-
-.movie {
-cursor: pointer;
-}
-
-.movie-details {
-position: fixed;
-inset: 0;
-z-index: 9999;
-background: rgba(0,0,0,.92);
-display: none;
-align-items: center;
-justify-content: center;
-padding: 20px;
-}
-
-.movie-details.active {
-display: flex;
-}
-
-.details-box {
-background: #181818;
-border: 1px solid #333;
-border-radius: 15px;
-max-width: 750px;
-width: 100%;
-padding: 25px;
-position: relative;
-}
-
-.details-box img {
-width: 190px;
-max-height: 270px;
-object-fit: cover;
-border-radius: 10px;
-}
-
-.details-box button {
-background: #e50914;
-color: white;
-border-radius: 7px;
-padding: 12px 25px;
-margin-top: 15px;
-}
-
-.close-details {
-position: absolute;
-top: 12px;
-left: 15px;
-background: #333 !important;
-}
-
-[hidden] {
-display: none !important;
-}
-`;
+style.textContent = .profiles-screen { min-height: 100vh; background: #080808; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 15px; text-align: center; } .profiles-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 30px; } .profile-card { width: 140px; background: transparent; border: 2px solid transparent; border-radius: 14px; padding: 10px; color: white; cursor: pointer; } .profile-card:hover { border-color: #e50914; } .profile-avatar { width: 100px; height: 100px; border-radius: 14px; background: #252525; margin: auto auto 10px; overflow: hidden; } .profile-avatar img { width: 100%; height: 100%; } .profile-name { font-size: 17px; margin-bottom: 10px; } .profile-edit { background: #333; color: white; border-radius: 6px; padding: 8px 15px; } .avatar-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0; } .avatar-option { width: 70px; height: 70px; background: #252525; border: 2px solid transparent; border-radius: 12px; overflow: hidden; } .avatar-option img { width: 100%; height: 100%; } .avatar-option.selected { border-color: #e50914; } .profile-form { display: flex; flex-direction: column; align-items: center; gap: 12px; color: white; } .profile-form input[type="text"] { padding: 12px; border-radius: 8px; border: 1px solid #555; background: #222; color: white; } .kids-setting { margin: 15px; color: white; } .movie { cursor: pointer; } .movie-details { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; padding: 20px; } .movie-details.active { display: flex; } .details-box { background: #181818; border: 1px solid #333; border-radius: 15px; max-width: 750px; width: 100%; padding: 25px; position: relative; color: white; } .details-box img { width: 190px; max-height: 270px; object-fit: cover; border-radius: 10px; } .details-box button { background: #e50914; color: white; border-radius: 7px; padding: 12px 25px; margin-top: 15px; } .close-details { position: absolute; top: 12px; left: 15px; background: #333 !important; } .kids-banner { background: #e50914; color: white; padding: 12px; text-align: center; } [hidden] { display: none !important; };
 
 document.head.appendChild(style);
 
@@ -262,21 +105,12 @@ profilesList.appendChild(card);
 
 // إنشاء أو تعديل ملف شخصي
 function profileForm(existing = null) {
+let selectedAvatar = existing ? existing.avatar : avatars[0];
+
 const form = document.createElement(“div”);
 form.className = “profile-form”;
 
-let selectedAvatar = existing ? existing.avatar : avatars[0];
-
-form.innerHTML = `
-${existing ? “تعديل الملف الشخصي” : “ملف شخصي جديد”}
-<label class="kids-setting">
-  <input type="checkbox" id="kidsMode">
-  تفعيل وضع الأطفال 🧒
-</label>
-<button id="saveProfile">حفظ</button>
-<button id="cancelProfile">إلغاء</button>
-
-`;
+form.innerHTML = <h2>${existing ? "تعديل الملف الشخصي" : "ملف شخصي جديد"}</h2> <input type="text" id="profileName" placeholder="اسم الملف الشخصي"> <div class="avatar-picker"></div> <label class="kids-setting"> <input type="checkbox" id="kidsMode"> تفعيل وضع الأطفال 🧒 </label> <button id="saveProfile">حفظ</button> <button id="cancelProfile">إلغاء</button>;
 
 profilesList.innerHTML = “”;
 profilesList.appendChild(form);
@@ -293,9 +127,7 @@ const option = document.createElement(“button”);
 option.type = “button”;
 option.className = “avatar-option”;
 
-if (seed === selectedAvatar) {
-  option.classList.add("selected");
-}
+if (seed === selectedAvatar) option.classList.add("selected");
 option.innerHTML = `<img src="${avatarURL(seed)}" alt="">`;
 option.onclick = () => {
   selectedAvatar = seed;
@@ -361,10 +193,7 @@ profileForm();
 
 function editProfile(id) {
 const profile = profiles.find(item => item.id === id);
-
-if (profile) {
-profileForm(profile);
-}
+if (profile) profileForm(profile);
 }
 
 // اختيار الملف الشخصي
@@ -436,20 +265,16 @@ container.innerHTML = “ما حصلنا أفلام.”;
 return;
 }
 
-container.innerHTML = list.map(movie => <div class="movie" data-index="${movies.indexOf(movie)}"> <img src="${movie.image}" alt="${movie.title}"> <h3></h3> <p></p> </div>).join(””);
-
-container.querySelectorAll(”.movie”).forEach((card, index) => {
-card.querySelector(“h3”).textContent = list[index].title;
-card.querySelector(“p”).textContent = list[index].year;
-});
+container.innerHTML = list.map(movie => <div class="movie" data-title="${encodeURIComponent(movie.title)}"> <img src="${movie.image}" alt="${movie.title}"> <h3>${movie.title}</h3> <p>${movie.year}</p> </div>).join(””);
 }
 
 container.addEventListener(“click”, event => {
 const card = event.target.closest(”.movie”);
-
 if (!card) return;
 
-const movie = movies[Number(card.dataset.index)];
+const title = decodeURIComponent(card.dataset.title);
+const movie = movies.find(item => item.title === title);
+if (!movie) return;
 
 movieInfo.innerHTML = <img src="${movie.image}" alt=""> <h2></h2> <p></p> <p></p> <button id="watchMovie">▶ مشاهدة الفيلم</button>;
 
@@ -473,9 +298,7 @@ modal.classList.remove(“active”);
 };
 
 modal.addEventListener(“click”, event => {
-if (event.target === modal) {
-modal.classList.remove(“active”);
-}
+if (event.target === modal) modal.classList.remove(“active”);
 });
 
 // البحث
