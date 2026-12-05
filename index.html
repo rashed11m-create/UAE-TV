@@ -8,66 +8,49 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- شاشة البداية -->
+  <!-- شاشة البداية والشعار -->
   <div id="splashScreen" class="splash-screen">
-    <img
-      src="https://raw.githubusercontent.com/rashed11m-create/UAE-TV/main/splash.png"
-      alt="UAE TV Logo"
-    >
+    <img src="./splash.png" alt="UAE TV Logo">
   </div>
-
   <!-- اختيار الملفات الشخصية -->
   <div id="profilesScreen" class="profiles-screen" hidden>
     <h1>🇦🇪 UAE TV</h1>
     <h2>من يشاهد الآن؟</h2>
-
-    <div id="profilesList" class="profiles-list"></div>
-
-    <button id="addProfile">+ إضافة ملف شخصي</button>
+<div id="profilesList" class="profiles-list"></div>
+<button id="addProfile">+ إضافة ملف شخصي</button>
   </div>
-
   <!-- الصفحة الرئيسية -->
   <div id="app" hidden>
-
     <header>
       <h1>🇦🇪 UAE TV</h1>
-
-      <div class="top-search">
-        <span>🔍</span>
-        <input
-          id="search"
-          type="search"
-          placeholder="ابحث عن فيلم أو مسلسل..."
-        >
-      </div>
-
-      <button id="changeProfile">تغيير الملف</button>
-    </header>
-
-    <main>
-      <section class="hero" id="home">
-        <h2>مرحباً بك في UAE TV</h2>
-        <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
-      </section>
-
-      <section id="movies">
-        <h2>🎬 الأفلام</h2>
-        <div class="movies"></div>
-      </section>
-
-      <section id="coming">
-        <h2>قريباً على UAE TV</h2>
-        <p>ترقبوا المزيد من الأفلام والمسلسلات قريباً</p>
-      </section>
-    </main>
-
-    <footer>
-      <p>© 2026 UAE TV</p>
-    </footer>
-
+  <div class="top-search">
+    <span>🔍</span>
+    <input
+      id="search"
+      type="search"
+      placeholder="ابحث عن فيلم أو مسلسل..."
+    >
   </div>
-
+  <button id="changeProfile">تغيير الملف</button>
+</header>
+<main>
+  <section class="hero" id="home">
+    <h2>مرحباً بك في UAE TV</h2>
+    <p>عالم الأفلام العربية والخليجية في مكان واحد</p>
+  </section>
+  <section id="movies">
+    <h2>🎬 الأفلام</h2>
+    <div class="movies"></div>
+  </section>
+  <section id="coming">
+    <h2>قريباً على UAE TV</h2>
+    <p>ترقبوا المزيد من الأفلام والمسلسلات قريباً</p>
+  </section>
+</main>
+<footer>
+  <p>© 2026 UAE TV</p>
+</footer>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>
