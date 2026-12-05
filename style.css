@@ -1,163 +1,310 @@
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    }
+
 :root {
-  --red: #e50914;
-  --black: #080808;
-  --card: #181818;
-  --white: #ffffff;
-  --gray: #aaaaaa;
+–red: #e50914;
+–black: #080808;
+–card: #181818;
+–white: #ffffff;
+–gray: #aaaaaa;
 }
+
 body {
-  background: var(--black);
-  color: var(--white);
-  font-family: Arial, sans-serif;
-  direction: rtl;
+background: var(–black);
+color: var(–white);
+font-family: Arial, sans-serif;
+direction: rtl;
 }
+
+/* شاشة البداية */
+.splash-screen {
+position: fixed;
+inset: 0;
+z-index: 9999;
+display: flex;
+align-items: center;
+justify-content: center;
+background:
+radial-gradient(circle, #350000 0%, #100000 45%, #050505 100%);
+opacity: 1;
+visibility: visible;
+transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.splash-screen img {
+width: min(85%, 650px);
+max-height: 75vh;
+object-fit: contain;
+opacity: 0;
+transform: scale(0.65);
+animation: logoEntrance 1.5s ease forwards, logoGlow 2s ease-in-out 1.5s infinite alternate;
+}
+
+.splash-screen.hide {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+
+@keyframes logoEntrance {
+0% {
+opacity: 0;
+transform: scale(0.65);
+filter: blur(15px);
+}
+70% {
+opacity: 1;
+transform: scale(1.08);
+filter: blur(0);
+}
+100% {
+opacity: 1;
+transform: scale(1);
+filter: blur(0);
+}
+}
+
+@keyframes logoGlow {
+from {
+filter: drop-shadow(0 0 8px #e5091455);
+}
+to {
+filter: drop-shadow(0 0 30px #e50914aa);
+}
+}
+
+/* اختيار الملفات الشخصية */
+.profiles-screen {
+min-height: 100vh;
+padding: 60px 20px;
+text-align: center;
+background: radial-gradient(circle at center, #191919, #080808 70%);
+}
+
+.profiles-screen h1 {
+color: var(–red);
+font-size: 38px;
+margin-bottom: 35px;
+}
+
+.profiles-screen h2 {
+font-size: 28px;
+margin-bottom: 35px;
+}
+
+.profiles-list {
+display: flex;
+justify-content: center;
+flex-wrap: wrap;
+gap: 25px;
+}
+
+.profiles-screen button {
+cursor: pointer;
+}
+
+/* الهيدر */
 header {
-  height: 85px;
-  padding: 0 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #101010;
-  border-bottom: 1px solid #252525;
+min-height: 85px;
+padding: 0 5%;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 15px;
+background: #101010;
+border-bottom: 1px solid #252525;
 }
+
 header h1 {
-  color: var(--red);
-  font-size: 30px;
-  font-weight: 900;
+color: var(–red);
+font-size: 30px;
+font-weight: 900;
 }
+
 .top-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 320px;
-  padding: 12px 18px;
-  background: #202020;
-  border: 1px solid #383838;
-  border-radius: 30px;
-  transition: 0.3s;
+display: flex;
+align-items: center;
+gap: 12px;
+width: 320px;
+padding: 12px 18px;
+background: #202020;
+border: 1px solid #383838;
+border-radius: 30px;
+transition: 0.3s;
 }
+
 .top-search:focus-within {
-  border-color: var(--red);
-  box-shadow: 0 0 12px #e5091433;
+border-color: var(–red);
+box-shadow: 0 0 12px #e5091433;
 }
+
 .top-search span {
-  font-size: 18px;
+font-size: 18px;
 }
+
 .top-search input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: white;
-  font-size: 14px;
+width: 100%;
+background: transparent;
+border: none;
+outline: none;
+color: white;
+font-size: 14px;
 }
+
 .top-search input::placeholder {
-  color: #888;
+color: #888;
 }
+
+/* الأزرار */
+button {
+background: var(–red);
+color: white;
+border: none;
+border-radius: 8px;
+padding: 12px 20px;
+font-size: 15px;
+font-weight: bold;
+transition: 0.3s;
+}
+
+button:hover {
+background: #b80710;
+transform: scale(1.04);
+}
+
+/* الصفحة الرئيسية */
 main {
-  padding: 30px 5%;
+padding: 30px 5%;
 }
+
 .hero {
-  min-height: 300px;
-  padding: 70px 35px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: linear-gradient(90deg, #260000, #111111 75%);
-  border-radius: 15px;
-  margin-bottom: 45px;
+min-height: 300px;
+padding: 70px 35px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+background: linear-gradient(90deg, #260000, #111111 75%);
+border-radius: 15px;
+margin-bottom: 45px;
 }
+
 .hero h2 {
-  font-size: 38px;
-  margin-bottom: 15px;
+font-size: 38px;
+margin-bottom: 15px;
 }
+
 .hero p {
-  color: var(--gray);
-  font-size: 17px;
+color: var(–gray);
+font-size: 17px;
 }
+
 section h2 {
-  font-size: 25px;
-  margin-bottom: 22px;
+font-size: 25px;
+margin-bottom: 22px;
 }
+
+/* الأفلام */
 .movies {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 22px;
-  margin-bottom: 50px;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+gap: 22px;
+margin-bottom: 50px;
 }
+
 .movie {
-  background: var(--card);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: 0.3s;
+background: var(–card);
+border-radius: 12px;
+overflow: hidden;
+transition: 0.3s;
 }
+
 .movie:hover {
-  transform: scale(1.04);
-  outline: 2px solid var(--red);
+transform: scale(1.04);
+outline: 2px solid var(–red);
 }
+
 .movie img {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  display: block;
+width: 100%;
+aspect-ratio: 2 / 3;
+object-fit: cover;
+display: block;
 }
+
 .movie h3 {
-  padding: 12px 12px 5px;
-  font-size: 17px;
+padding: 12px 12px 5px;
+font-size: 17px;
 }
+
 .movie p {
-  padding: 5px 12px 10px;
-  color: var(--gray);
-  font-size: 13px;
+padding: 5px 12px 10px;
+color: var(–gray);
+font-size: 13px;
 }
+
+/* قريباً */
 #coming {
-  padding: 30px;
-  background: #141414;
-  border-radius: 12px;
-  margin-bottom: 40px;
+padding: 30px;
+background: #141414;
+border-radius: 12px;
+margin-bottom: 40px;
 }
+
 #coming p {
-  color: var(--gray);
+color: var(–gray);
 }
+
+/* أسفل الموقع */
 footer {
-  padding: 25px;
-  text-align: center;
-  color: #777;
-  background: #101010;
-  border-top: 1px solid #252525;
+padding: 25px;
+text-align: center;
+color: #777;
+background: #101010;
+border-top: 1px solid #252525;
 }
+
+/* الجوال */
 @media (max-width: 600px) {
-  header {
-    padding: 0 15px;
-    height: 75px;
-  }
-  header h1 {
-    font-size: 22px;
-  }
-  .top-search {
-    width: 55%;
-    padding: 10px;
-  }
-  .top-search input {
-    font-size: 12px;
-  }
-  main {
-    padding: 20px 15px;
-  }
-  .hero {
-    min-height: 230px;
-    padding: 35px 20px;
-  }
-  .hero h2 {
-    font-size: 27px;
-  }
-  .movies {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
+header {
+padding: 12px 15px;
+min-height: 75px;
+flex-wrap: wrap;
+}
+
+header h1 {
+font-size: 22px;
+}
+
+.top-search {
+width: 55%;
+padding: 10px;
+}
+
+.top-search input {
+font-size: 12px;
+}
+
+main {
+padding: 20px 15px;
+}
+
+.hero {
+min-height: 230px;
+padding: 35px 20px;
+}
+
+.hero h2 {
+font-size: 27px;
+}
+
+.movies {
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+}
+
+.splash-screen img {
+width: 95%;
+}
 }
