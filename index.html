@@ -5,76 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
 <title>UAE TV</title>
-<link rel="stylesheet" href="style.css">
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
 button,input{font-family:inherit}
 [hidden]{display:none!important}
-
-/* SPLASH */
-.splash-screen{position:fixed;inset:0;z-index:99999;background:#080808;display:flex;align-items:center;justify-content:center;transition:opacity .7s ease,visibility .7s ease}
+.splash-screen{position:fixed;inset:0;z-index:99999;background:#080808;display:flex;align-items:center;justify-content:center;transition:opacity .7s,visibility .7s}
 .splash-screen.hide{opacity:0;visibility:hidden}
 .splash-logo{text-align:center;animation:entrance 1.2s ease}
 .uae-flag{display:flex;direction:ltr;width:110px;height:66px;margin:0 auto 25px;overflow:hidden;border-radius:5px}
-.uae-flag .red{width:25%;background:#ff0000}
+.uae-flag .red{width:25%;background:red}
 .uae-flag .stripes{width:75%;display:flex;flex-direction:column}
 .uae-flag .green,.uae-flag .white,.uae-flag .black{flex:1}
 .uae-flag .green{background:#00843d}
 .uae-flag .white{background:white}
 .uae-flag .black{background:black}
 .logo-title{direction:ltr;font-size:55px;font-weight:900;letter-spacing:-3px}
-.logo-title span:first-child{color:white}
 .logo-title span:nth-child(2){color:#e50914}
 .logo-play{color:#e50914;font-size:32px}
 .logo-tagline{color:#aaa;font-size:14px}
 @keyframes entrance{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
-
-/* HEADER */
-.main-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px 5%;background:rgba(8,8,8,.96);border-bottom:1px solid #242424;backdrop-filter:blur(15px)}
+.main-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px 5%;background:rgba(8,8,8,.96);border-bottom:1px solid #242424}
 .main-header h1,.top-header h1{margin:0;font-size:29px;font-weight:900;direction:ltr}
 .main-header h1 span,.top-header h1 span{color:#e50914}
 .main-header nav{display:flex;gap:10px}
 .main-header button{background:transparent;border:0;color:#ddd;padding:10px 14px;cursor:pointer;font-size:14px}
 .main-header button:hover{color:#e50914}
 #switchProfileBtn{border:1px solid #444;border-radius:7px}
-
-/* HERO */
 .hero-section{min-height:430px;display:flex;align-items:center;padding:60px 7%;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(0,0,0,.15),#080808 100%),linear-gradient(0deg,#080808 0%,transparent 65%),radial-gradient(circle at 25% 40%,#6b0710,#250207 40%,#080808 80%)}
 .hero-content{max-width:650px;position:relative;z-index:2}
-.hero-content .hero-label{color:#e50914;font-weight:bold;letter-spacing:2px}
+.hero-label{color:#e50914;font-weight:bold;letter-spacing:2px}
 .hero-content h2{font-size:clamp(35px,6vw,65px);margin:15px 0;font-weight:900}
 .hero-content p{color:#ccc;font-size:18px;line-height:1.8}
-
-/* SEARCH */
 .search-container{padding:25px 5%}
 #searchInput{width:100%;max-width:550px;padding:15px;background:#171717;border:1px solid #383838;border-radius:8px;color:white;outline:none}
-#searchInput:focus{border-color:#e50914}
-
-/* CATEGORIES */
 .categories-section{padding:5px 5% 25px}
 .categories-title{font-size:19px;margin:0 0 15px}
-.categories-list{display:flex;gap:10px;overflow-x:auto;padding:5px 2px 15px;scrollbar-width:thin;scrollbar-color:#444 #111}
-.category-btn{flex:0 0 auto;background:#191919;border:1px solid #383838;color:#ddd;padding:11px 20px;border-radius:25px;font-size:14px;cursor:pointer;transition:.2s}
-.category-btn:hover,.category-btn.active{background:#e50914;border-color:#e50914;color:white}
-
-/* CONTENT */
+.categories-list{display:flex;gap:10px;overflow-x:auto;padding:5px 2px 15px}
+.category-btn{flex:0 0 auto;background:#191919;border:1px solid #383838;color:#ddd;padding:11px 20px;border-radius:25px;cursor:pointer}
+.category-btn.active,.category-btn:hover{background:#e50914;border-color:#e50914;color:white}
 .content-section{padding:15px 5% 40px}
 .content-section h2{font-size:24px;margin-bottom:22px;border-right:4px solid #e50914;padding-right:12px}
 .movies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px}
-.movie{background:#171717;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s}
-.movie:hover{transform:translateY(-7px);box-shadow:0 8px 25px #000}
+.movie{background:#171717;border-radius:10px;overflow:hidden;cursor:pointer;transition:.25s}
+.movie:hover{transform:translateY(-7px)}
 .movie img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#222}
 .movie h3{font-size:15px;padding:0 10px}
 .movie p{color:#aaa;padding:0 10px 10px;font-size:13px}
-
-/* CONTINUE WATCHING */
 .continue-progress{height:5px;background:#333;margin:0 10px 12px;border-radius:5px;overflow:hidden}
 .continue-progress-fill{height:100%;background:#e50914}
 .continue-label{font-size:12px;color:#aaa;padding:0 10px 5px}
-
-/* PROFILES */
 .screen{min-height:100vh}
 .top-header{padding:25px 5%;border-bottom:1px solid #222}
 .profiles-container{max-width:800px;margin:70px auto;padding:20px;text-align:center}
@@ -85,57 +65,45 @@ button,input{font-family:inherit}
 .profile-name{margin-top:10px}
 .primary-btn{background:#e50914;color:white;padding:13px 22px;border:none;border-radius:7px;cursor:pointer}
 .profile-form{max-width:400px;margin:25px auto}
-.profile-form input[type="text"]{width:100%;padding:13px;background:#222;color:white;border:1px solid #444;border-radius:7px}
+.profile-form input[type=text]{width:100%;padding:13px;background:#222;color:white;border:1px solid #444;border-radius:7px}
 .avatar-picker{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:15px}
 .avatar-option img{width:55px}
 .avatar-option.selected{border:2px solid #e50914}
 .profile-edit{margin-top:8px}
-
-/* MODAL */
 .modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal-content{background:#181818;padding:25px;border-radius:12px;width:100%;max-width:550px;max-height:90vh;overflow-y:auto}
 .modal-content>button{float:left;background:#e50914;color:white;border:none;padding:9px 13px}
 #movieDetails img{width:100%;max-height:300px;object-fit:contain;margin-top:15px}
 #watchMovie{background:#e50914;color:white;border:none;padding:13px 25px;border-radius:7px;cursor:pointer}
 .kids-banner{background:#173b76;padding:15px;text-align:center}
-
-/* SUBSCRIPTIONS */
-.plans-section{padding:65px 5%;text-align:center;background:linear-gradient(180deg,#101010,#080808);scroll-margin-top:90px}
-.plans-section h2{font-size:32px;margin:0 0 12px}
+.plans-section{padding:65px 5%;text-align:center;background:linear-gradient(180deg,#101010,#080808)}
+.plans-section h2{font-size:32px}
 .plans-description{color:#aaa;margin-bottom:40px;line-height:1.8}
-.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:1000px;margin:auto;align-items:stretch}
-.plan-card{background:#191919;border:1px solid #333;border-radius:16px;padding:30px 22px;position:relative;transition:.25s}
-.plan-card:hover{transform:translateY(-6px);border-color:#e50914}
-.plan-card.featured{border:2px solid #e50914;box-shadow:0 0 25px rgba(229,9,20,.13)}
-.plan-badge{position:absolute;top:-13px;right:50%;transform:translateX(50%);background:#e50914;color:white;padding:6px 17px;border-radius:20px;font-size:12px;white-space:nowrap}
-.plan-card h3{font-size:23px;margin:10px 0}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:1000px;margin:auto}
+.plan-card{background:#191919;border:1px solid #333;border-radius:16px;padding:30px 22px;position:relative}
+.plan-card.featured{border:2px solid #e50914}
+.plan-badge{background:#e50914;padding:6px 17px;border-radius:20px;font-size:12px}
+.plan-card h3{font-size:23px}
 .plan-price{font-size:30px;font-weight:bold;color:#e50914;margin:22px 0;direction:ltr}
-.plan-price small{font-size:13px;color:#aaa;font-weight:normal}
-.plan-card ul{list-style:none;padding:0;margin:20px 0;line-height:2.7;color:#ddd;text-align:right}
-.plan-card li::before{content:"✓";color:#e50914;margin-left:9px;font-weight:bold}
-.plan-card button{width:100%;padding:13px;border:0;border-radius:8px;background:#e50914;color:white;font-size:16px;cursor:pointer;transition:.2s}
-.plan-card button:hover{background:#b80710}
+.plan-price small{font-size:13px;color:#aaa}
+.plan-card ul{list-style:none;padding:0;line-height:2.7;color:#ddd;text-align:right}
+.plan-card li::before{content:"✓";color:#e50914;margin-left:9px}
+.plan-card button{width:100%;padding:13px;border:0;border-radius:8px;background:#e50914;color:white;font-size:16px;cursor:pointer}
 .plan-card .free-button{background:#333}
 .subscription-note{color:#777;font-size:12px;margin-top:25px;line-height:1.8}
-
-/* FOOTER */
 .footer{border-top:1px solid #292929;text-align:center;padding:30px 15px;color:#777;font-size:13px}
-
-/* PLAYER */
 .uae-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px;margin-top:20px;color:white}
 .uae-player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.uae-player-controls{position:absolute;bottom:0;left:0;right:0;padding:35px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:9px;z-index:3;transition:opacity .25s}
+.uae-player-controls{position:absolute;bottom:0;left:0;right:0;padding:35px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:9px;z-index:3}
 .uae-player.hide-controls .uae-player-controls{opacity:0;pointer-events:none}
 .uae-player-buttons{display:flex;align-items:center;gap:12px}
 .uae-player button{background:transparent;border:0;color:white;cursor:pointer;font-size:19px;padding:5px;min-width:30px}
 .uae-player-time{font-size:12px;white-space:nowrap}
-.uae-player-progress{width:100%;height:5px;accent-color:#e50914;cursor:pointer}
+.uae-player-progress{width:100%;height:5px;accent-color:#e50914}
 .uae-player-spacer{flex:1}
-.uae-player-brand{position:absolute;top:12px;right:14px;z-index:2;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 5px #000;pointer-events:none}
-.uae-player-play-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(229,9,20,.9)!important;font-size:25px!important;z-index:2}
+.uae-player-brand{position:absolute;top:12px;right:14px;z-index:2;font-weight:bold;letter-spacing:2px}
+.uae-player-play-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#e50914!important;font-size:25px!important;z-index:2}
 .uae-player-message{padding:25px;text-align:center;color:#ddd}
-
-/* MOBILE */
 @media(max-width:650px){
 .main-header{padding:13px 4%;flex-wrap:wrap}
 .main-header h1{font-size:24px}
@@ -149,14 +117,11 @@ button,input{font-family:inherit}
 .categories-section{padding-right:4%;padding-left:4%}
 .plans-section{padding:45px 4%}
 .plans-section h2{font-size:26px}
-.plan-card.featured{transform:none}
 }
 </style>
 </head>
-
 <body>
 
-<!-- SPLASH -->
 <div id="splashScreen" class="splash-screen">
   <div class="splash-logo">
     <div class="uae-flag">
@@ -167,25 +132,19 @@ button,input{font-family:inherit}
         <div class="black"></div>
       </div>
     </div>
-    <div class="logo-title">
-      <span>UAE</span><span>TV</span><span class="logo-play">▶</span>
-    </div>
+    <div class="logo-title"><span>UAE</span><span>TV</span><span class="logo-play">▶</span></div>
     <p class="logo-tagline">أفلام • مسلسلات • متعة بلا حدود</p>
   </div>
 </div>
 
 <div id="app">
 
-<!-- PROFILES -->
 <section id="profilesScreen" class="screen">
   <header class="top-header"><h1>UAE <span>TV</span></h1></header>
-
   <div class="profiles-container">
     <h2>من يشاهد الآن؟</h2>
     <div id="profilesList" class="profiles-list"></div>
-
     <button id="addProfileBtn" class="primary-btn">+ إضافة ملف شخصي</button>
-
     <form id="profileForm" class="profile-form" hidden>
       <input type="text" id="profileName" placeholder="اسم الملف الشخصي" maxlength="20">
       <div class="avatar-picker"></div>
@@ -197,7 +156,6 @@ button,input{font-family:inherit}
   </div>
 </section>
 
-<!-- HOME -->
 <section id="homeScreen" class="screen" hidden>
   <header class="main-header">
     <h1>UAE <span>TV</span></h1>
@@ -237,7 +195,6 @@ button,input{font-family:inherit}
       </div>
     </section>
 
-    <!-- CONTINUE WATCHING -->
     <section class="content-section" id="continueSection" hidden>
       <h2>▶ تابع المشاهدة</h2>
       <div id="continueContainer" class="movies-grid"></div>
@@ -253,7 +210,6 @@ button,input{font-family:inherit}
       <div id="seriesContainer" class="movies-grid"></div>
     </section>
 
-    <!-- SUBSCRIPTIONS -->
     <section class="plans-section" id="subscriptionsSection">
       <h2>اشتراكات UAE TV</h2>
       <p class="plans-description">اختر الباقة المناسبة لك واستمتع بتجربة مشاهدة مميزة.</p>
@@ -276,4 +232,43 @@ button,input{font-family:inherit}
           <h3>Premium شهري</h3>
           <div class="plan-price">19.99 <small>AED / شهرياً</small></div>
           <ul>
-            <li
+            <li>جميع المحتويات المميزة</li>
+            <li>جودة مشاهدة عالية</li>
+            <li>حتى 5 ملفات شخصية</li>
+            <li>بدون إعلانات</li>
+          </ul>
+          <button type="button" onclick="alert('الاشتراكات المدفوعة غير مفعّلة حالياً')">اشترك الآن</button>
+        </div>
+
+        <div class="plan-card">
+          <h3>Premium سنوي</h3>
+          <div class="plan-price">179.99 <small>AED / سنوياً</small></div>
+          <ul>
+            <li>جميع مميزات Premium</li>
+            <li>اشتراك لمدة سنة</li>
+            <li>حتى 5 ملفات شخصية</li>
+            <li>بدون إعلانات</li>
+          </ul>
+          <button type="button" onclick="alert('الاشتراكات المدفوعة غير مفعّلة حالياً')">اشترك الآن</button>
+        </div>
+      </div>
+      <p class="subscription-note">الاشتراكات المدفوعة معروضة للتوضيح فقط، ولا تتم أي عملية دفع حالياً.</p>
+    </section>
+  </main>
+
+  <footer class="footer">© UAE TV - جميع الحقوق محفوظة</footer>
+</section>
+
+</div>
+
+<!-- نافذة تفاصيل الفيلم -->
+<div id="movieModal" class="modal" hidden>
+  <div class="modal-content">
+    <button id="closeModalBtn" type="button">إغلاق ✕</button>
+    <div id="movieDetails"></div>
+  </div>
+</div>
+
+<script src="script.js" defer></script>
+</body>
+</html>
