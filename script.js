@@ -105,6 +105,8 @@ async function loadContent() {
 // ===============================
 
 function displayProfiles() {
+  if (!profilesList) return;
+
   profilesList.innerHTML = "";
 
   profiles.forEach(profile => {
@@ -332,11 +334,16 @@ function getMovieKey(item) {
   ].join("|");
 }
 
+// الإصلاح الأساسي: لا نشترط أن تكون مدة الفيديو جاهزة للحفظ
 function saveProgress(item, currentTime, duration) {
   if (!currentProfile || !item) return;
 
-  if (!Number.isFinite(duration) || duration <= 0) return;
   if (!Number.isFinite(currentTime) || currentTime < 5) return;
+
+  const validDuration =
+    Number.isFinite(duration) && duration > 0
+      ? duration
+      : 0;
 
   const history = getWatchHistory();
 
@@ -346,9 +353,15 @@ function saveProgress(item, currentTime, duration) {
 
   const key = getMovieKey(item);
 
-  if (duration - currentTime < 30) {
+  // حذف الفيلم فقط إذا كانت المدة معروفة واقترب من النهاية
+  if (
+    validDuration > 0 &&
+    validDuration - currentTime < 30
+  ) {
     delete history[currentProfile][key];
   } else {
+    const oldItem = history[currentProfile][key] || {};
+
     history[currentProfile][key] = {
       title: item.title || "",
       year: item.year || "",
@@ -358,7 +371,7 @@ function saveProgress(item, currentTime, duration) {
       category: item.category || "",
       kidsSafe: !!item.kidsSafe,
       currentTime,
-      duration,
+      duration: validDuration || oldItem.duration || 0,
       updatedAt: Date.now()
     };
   }
@@ -415,14 +428,15 @@ function renderContinueWatching() {
     const title = document.createElement("h3");
     title.textContent = item.title || "";
 
-    const percentage = Math.min(
-      100,
-      Math.round((item.currentTime / item.duration) * 100)
-    );
+    const percentage = item.duration > 0
+      ? Math.min(100, Math.round((item.currentTime / item.duration) * 100))
+      : 0;
 
     const progressText = document.createElement("p");
     progressText.className = "continue-label";
-    progressText.textContent = `وصلت إلى ${percentage}%`;
+    progressText.textContent = item.duration > 0
+      ? `وصلت إلى ${percentage}%`
+      : "تابع المشاهدة";
 
     const progressBar = document.createElement("div");
     progressBar.className = "continue-progress";
@@ -747,18 +761,23 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
     progress.value = video.duration
       ? (video.currentTime / video.duration) * 100
       : 0;
+
+    // تحديث السجل بعد معرفة مدة الفيديو
+    saveProgress(item, video.currentTime, video.duration);
   });
 
   // تحديث الوقت وشريط التقدم
   video.addEventListener("timeupdate", () => {
-    if (!video.duration) return;
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      progress.value = (video.currentTime / video.duration) * 100;
 
-    progress.value = (video.currentTime / video.duration) * 100;
-
-    time.textContent =
-      formatTime(video.currentTime) +
-      " / " +
-      formatTime(video.duration);
+      time.textContent =
+        formatTime(video.currentTime) +
+        " / " +
+        formatTime(video.duration);
+    } else {
+      time.textContent = formatTime(video.currentTime) + " / --:--";
+    }
   });
 
   // حفظ التقدم كل خمس ثوان
@@ -776,14 +795,22 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
     saveProgress(item, video.currentTime, video.duration);
   });
 
-  // حفظ التقدم عند مغادرة الصفحة
+  // حفظ التقدم عند تغيير موضع الفيديو
   video.addEventListener("seeking", () => {
     saveProgress(item, video.currentTime, video.duration);
   });
 
+  // حفظ التقدم عند تغيير مدة الفيديو أو جاهزيتها
+  video.addEventListener("durationchange", () => {
+    saveProgress(item, video.currentTime, video.duration);
+  });
+
+  // حفظ التقدم عند مغادرة الصفحة
+  video.addEventListener("pagehide", saveCurrentVideoProgress);
+
   // تحريك شريط التقدم
   progress.addEventListener("input", () => {
-    if (!video.duration) return;
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
 
     video.currentTime =
       (Number(progress.value) / 100) * video.duration;
@@ -996,6 +1023,20 @@ movieModal.addEventListener("click", event => {
   if (event.target === movieModal) {
     closeMovieModal();
   }
+});
+
+// ===============================
+// حفظ التقدم عند إخفاء الصفحة
+// ===============================
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    saveCurrentVideoProgress();
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  saveCurrentVideoProgress();
 });
 
 // ===============================
