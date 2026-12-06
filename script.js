@@ -1,5 +1,6 @@
 // ===============================
 // UAE TV - Main JavaScript
+// Continue Watching Edition
 // ===============================
 
 let movies = [];
@@ -14,11 +15,12 @@ const avatars = [
 
 let currentCategory = "الكل";
 
-function avatarURL(seed) {
-  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
-}
+const WATCH_KEY = "uaeTVContinueWatching";
 
+// ===============================
 // عناصر الصفحة
+// ===============================
+
 const splashScreen = document.querySelector("#splashScreen");
 const profilesScreen = document.querySelector("#profilesScreen");
 const profilesList = document.querySelector("#profilesList");
@@ -40,6 +42,9 @@ const searchInput = document.querySelector("#searchInput");
 const movieModal = document.querySelector("#movieModal");
 const movieDetails = document.querySelector("#movieDetails");
 const closeModalBtn = document.querySelector("#closeModalBtn");
+
+const continueSection = document.querySelector("#continueSection");
+const continueContainer = document.querySelector("#continueContainer");
 
 // ===============================
 // الملفات الشخصية
@@ -63,6 +68,18 @@ let parentPIN = localStorage.getItem("uaeTVParentPIN");
 
 let selectedAvatar = avatars[0];
 let editingProfile = null;
+
+function avatarURL(seed) {
+  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
+}
+
+function saveProfiles() {
+  localStorage.setItem("uaeTVProfiles", JSON.stringify(profiles));
+}
+
+function getCurrentProfile() {
+  return profiles.find(profile => profile.id === currentProfile);
+}
 
 // ===============================
 // تحميل المحتوى
@@ -91,16 +108,8 @@ async function loadContent() {
   }
 }
 
-function saveProfiles() {
-  localStorage.setItem("uaeTVProfiles", JSON.stringify(profiles));
-}
-
-function getCurrentProfile() {
-  return profiles.find(profile => profile.id === currentProfile);
-}
-
 // ===============================
-// عرض الملفات الشخصية
+// الملفات الشخصية
 // ===============================
 
 function displayProfiles() {
@@ -135,10 +144,6 @@ function displayProfiles() {
     profilesList.appendChild(card);
   });
 }
-
-// ===============================
-// إضافة وتعديل الحسابات
-// ===============================
 
 function openProfileForm(existing = null) {
   editingProfile = existing;
@@ -281,6 +286,7 @@ function selectProfile(id) {
 
   updateCategoryButtons();
   renderContent();
+  renderContinueWatching();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -302,6 +308,128 @@ switchProfileBtn.addEventListener("click", () => {
 
   displayProfiles();
 });
+
+// ===============================
+// تابع المشاهدة
+// ===============================
+
+function getWatchHistory() {
+  try {
+    const data = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}");
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveWatchHistory(history) {
+  localStorage.setItem(WATCH_KEY, JSON.stringify(history));
+}
+
+function getMovieKey(item) {
+  return [
+    item.title || "",
+    item.year || "",
+    item.video || ""
+  ].join("|");
+}
+
+function saveProgress(item, currentTime, duration) {
+  if (!currentProfile || !Number.isFinite(duration) || duration <= 0) return;
+  if (!Number.isFinite(currentTime)) return;
+
+  const history = getWatchHistory();
+
+  if (!history[currentProfile]) {
+    history[currentProfile] = {};
+  }
+
+  const key = getMovieKey(item);
+
+  if (currentTime < 5) return;
+
+  if (duration - currentTime < 30) {
+    delete history[currentProfile][key];
+  } else {
+    history[currentProfile][key] = {
+      title: item.title || "",
+      year: item.year || "",
+      image: item.image || "",
+      video: item.video || "",
+      description: item.description || "",
+      category: item.category || "",
+      kidsSafe: !!item.kidsSafe,
+      currentTime,
+      duration,
+      updatedAt: Date.now()
+    };
+  }
+
+  saveWatchHistory(history);
+  renderContinueWatching();
+}
+
+function renderContinueWatching() {
+  if (!continueSection || !continueContainer || !currentProfile) return;
+
+  const history = getWatchHistory();
+
+  const items = Object.values(history[currentProfile] || {})
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+
+  const profile = getCurrentProfile();
+
+  const visibleItems = profile && profile.isKids
+    ? items.filter(item => item.kidsSafe)
+    : items;
+
+  continueContainer.innerHTML = "";
+
+  if (!visibleItems.length) {
+    continueSection.hidden = true;
+    return;
+  }
+
+  continueSection.hidden = false;
+
+  visibleItems.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "movie";
+
+    const img = document.createElement("img");
+    img.src = item.image || "";
+    img.alt = item.title || "";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "";
+
+    const percentage = Math.min(
+      100,
+      Math.round((item.currentTime / item.duration) * 100)
+    );
+
+    const progressText = document.createElement("p");
+    progressText.textContent = `وصلت إلى ${percentage}%`;
+
+    const progressBar = document.createElement("div");
+    progressBar.style.cssText =
+      "height:5px;background:#333;margin:0 10px 12px;border-radius:5px;overflow:hidden";
+
+    const fill = document.createElement("div");
+    fill.style.cssText =
+      `height:100%;width:${percentage}%;background:#e50914`;
+
+    progressBar.appendChild(fill);
+
+    card.append(img, title, progressText, progressBar);
+
+    card.addEventListener("click", () => {
+      openMovie(item, item.currentTime);
+    });
+
+    continueContainer.appendChild(card);
+  });
+}
 
 // ===============================
 // التصنيفات
@@ -497,7 +625,7 @@ function getYouTubeID(url) {
 }
 
 // ===============================
-// تصميم المشغّل السينمائي
+// تصميم المشغّل
 // ===============================
 
 function addPlayerStyles() {
@@ -519,18 +647,14 @@ function addPlayerStyles() {
       color:white;
     }
 
-    .uae-player video,
-    .uae-player iframe {
+    .uae-player video {
+      position:absolute;
+      inset:0;
       width:100%;
       height:100%;
       border:0;
       object-fit:contain;
       background:#000;
-    }
-
-    .uae-player video {
-      position:absolute;
-      inset:0;
     }
 
     .uae-player-controls {
@@ -567,11 +691,6 @@ function addPlayerStyles() {
       font-size:19px;
       padding:5px;
       min-width:30px;
-    }
-
-    .uae-player button:focus-visible {
-      outline:2px solid #e50914;
-      border-radius:5px;
     }
 
     .uae-player-time {
@@ -637,10 +756,10 @@ function addPlayerStyles() {
 }
 
 // ===============================
-// إنشاء مشغّل MP4
+// إنشاء مشغّل MP4 مع الحفظ
 // ===============================
 
-function createCustomPlayer(container, videoURL, title) {
+function createCustomPlayer(container, videoURL, title, item, resumeTime = 0) {
   addPlayerStyles();
 
   const player = document.createElement("div");
@@ -660,7 +779,6 @@ function createCustomPlayer(container, videoURL, title) {
   centerPlay.className = "uae-player-play-center";
   centerPlay.type = "button";
   centerPlay.textContent = "▶";
-  centerPlay.setAttribute("aria-label", "تشغيل");
 
   const controls = document.createElement("div");
   controls.className = "uae-player-controls";
@@ -671,7 +789,6 @@ function createCustomPlayer(container, videoURL, title) {
   progress.min = "0";
   progress.max = "100";
   progress.value = "0";
-  progress.setAttribute("aria-label", "تقدم الفيديو");
 
   const buttons = document.createElement("div");
   buttons.className = "uae-player-buttons";
@@ -679,7 +796,6 @@ function createCustomPlayer(container, videoURL, title) {
   const playButton = document.createElement("button");
   playButton.type = "button";
   playButton.textContent = "▶";
-  playButton.setAttribute("aria-label", "تشغيل");
 
   const time = document.createElement("span");
   time.className = "uae-player-time";
@@ -691,12 +807,10 @@ function createCustomPlayer(container, videoURL, title) {
   const muteButton = document.createElement("button");
   muteButton.type = "button";
   muteButton.textContent = "🔊";
-  muteButton.setAttribute("aria-label", "كتم الصوت");
 
   const fullscreenButton = document.createElement("button");
   fullscreenButton.type = "button";
   fullscreenButton.textContent = "⛶";
-  fullscreenButton.setAttribute("aria-label", "ملء الشاشة");
 
   buttons.append(
     playButton,
@@ -707,7 +821,6 @@ function createCustomPlayer(container, videoURL, title) {
   );
 
   controls.append(progress, buttons);
-
   player.append(video, brand, centerPlay, controls);
   container.replaceChildren(player);
 
@@ -748,6 +861,20 @@ function createCustomPlayer(container, videoURL, title) {
   video.addEventListener("pause", updatePlayButtons);
   video.addEventListener("ended", updatePlayButtons);
 
+  let lastSaved = 0;
+
+  video.addEventListener("loadedmetadata", () => {
+    time.textContent = "00:00 / " + formatTime(video.duration);
+
+    if (
+      resumeTime > 0 &&
+      Number.isFinite(video.duration) &&
+      resumeTime < video.duration - 5
+    ) {
+      video.currentTime = resumeTime;
+    }
+  });
+
   video.addEventListener("timeupdate", () => {
     if (!video.duration) return;
 
@@ -757,11 +884,13 @@ function createCustomPlayer(container, videoURL, title) {
       formatTime(video.currentTime) +
       " / " +
       formatTime(video.duration);
-  });
 
-  video.addEventListener("loadedmetadata", () => {
-    time.textContent =
-      "00:00 / " + formatTime(video.duration);
+    const now = Date.now();
+
+    if (now - lastSaved >= 5000) {
+      lastSaved = now;
+      saveProgress(item, video.currentTime, video.duration);
+    }
   });
 
   progress.addEventListener("input", () => {
@@ -769,6 +898,21 @@ function createCustomPlayer(container, videoURL, title) {
 
     video.currentTime =
       (Number(progress.value) / 100) * video.duration;
+  });
+
+  video.addEventListener("pause", () => {
+    saveProgress(item, video.currentTime, video.duration);
+  });
+
+  video.addEventListener("ended", () => {
+    const history = getWatchHistory();
+
+    if (history[currentProfile]) {
+      delete history[currentProfile][getMovieKey(item)];
+    }
+
+    saveWatchHistory(history);
+    renderContinueWatching();
   });
 
   muteButton.addEventListener("click", () => {
@@ -829,17 +973,14 @@ function createCustomPlayer(container, videoURL, title) {
 // تفاصيل المحتوى وتشغيل الفيديو
 // ===============================
 
-function openMovie(item) {
+function openMovie(item, resumeTime = 0) {
   movieDetails.innerHTML = `
     <h2 id="detailTitle"></h2>
     <p id="detailYear"></p>
     <p id="detailDescription"></p>
     <p id="detailCategory"></p>
 
-    <div id="videoPlayer" style="
-      width:100%;
-      margin-top:20px;
-    ">
+    <div id="videoPlayer" style="width:100%;margin-top:20px">
       <div style="
         width:100%;
         aspect-ratio:16/9;
@@ -911,7 +1052,13 @@ function openMovie(item) {
       player.replaceChildren(iframe);
 
     } else {
-      createCustomPlayer(player, item.video, item.title);
+      createCustomPlayer(
+        player,
+        item.video,
+        item.title,
+        item,
+        resumeTime
+      );
     }
   };
 
@@ -931,6 +1078,12 @@ function closeMovieModal() {
     const video = player.querySelector("video");
 
     if (video) {
+      saveProgress(
+        getCurrentPlayingItem(),
+        video.currentTime,
+        video.duration
+      );
+
       video.pause();
       video.removeAttribute("src");
       video.load();
@@ -940,13 +1093,9 @@ function closeMovieModal() {
   }
 }
 
-closeModalBtn.addEventListener("click", closeMovieModal);
-
-movieModal.addEventListener("click", event => {
-  if (event.target === movieModal) {
-    closeMovieModal();
-  }
-});
+function getCurrentPlayingItem() {
+  return window.uaeCurrentPlayingItem || {};
+}
 
 // ===============================
 // التنقل بين الأقسام
@@ -956,22 +1105,25 @@ document.querySelectorAll("[data-section]").forEach(button => {
   button.addEventListener("click", () => {
     const section = button.dataset.section;
 
+    const targets = {
+      home: null,
+      movies: document.querySelector("#moviesSection"),
+      series: document.querySelector("#seriesSection"),
+      subscriptions: document.querySelector("#subscriptionsSection")
+    };
+
     if (section === "home") {
       window.scrollTo({
         top: 0,
         behavior: "smooth"
       });
+      return;
     }
 
-    if (section === "movies") {
-      document.querySelector("#moviesSection")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    }
+    const target = targets[section];
 
-    if (section === "series") {
-      document.querySelector("#seriesSection")?.scrollIntoView({
+    if (target) {
+      target.scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
@@ -980,7 +1132,7 @@ document.querySelectorAll("[data-section]").forEach(button => {
 });
 
 // ===============================
-// شاشة البداية واختيار الحساب
+// شاشة البداية
 // ===============================
 
 async function startApp() {
@@ -988,7 +1140,6 @@ async function startApp() {
   homeScreen.hidden = true;
 
   displayProfiles();
-
   setupCategories();
 
   await loadContent();
