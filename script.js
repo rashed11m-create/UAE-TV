@@ -463,7 +463,6 @@ function displaySeries(list) {
 function getYouTubeID(url) {
   try {
     const link = new URL(url);
-
     const host = link.hostname.replace("www.", "");
 
     if (host === "youtu.be") {
@@ -498,6 +497,335 @@ function getYouTubeID(url) {
 }
 
 // ===============================
+// تصميم المشغّل السينمائي
+// ===============================
+
+function addPlayerStyles() {
+  if (document.querySelector("#uaePlayerStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "uaePlayerStyles";
+
+  style.textContent = `
+    .uae-player {
+      position:relative;
+      width:100%;
+      aspect-ratio:16/9;
+      background:#000;
+      overflow:hidden;
+      border-radius:12px;
+      margin-top:20px;
+      font-family:Arial,sans-serif;
+      color:white;
+    }
+
+    .uae-player video,
+    .uae-player iframe {
+      width:100%;
+      height:100%;
+      border:0;
+      object-fit:contain;
+      background:#000;
+    }
+
+    .uae-player video {
+      position:absolute;
+      inset:0;
+    }
+
+    .uae-player-controls {
+      position:absolute;
+      bottom:0;
+      left:0;
+      right:0;
+      padding:35px 12px 12px;
+      background:linear-gradient(transparent,rgba(0,0,0,.9));
+      display:flex;
+      flex-direction:column;
+      gap:9px;
+      opacity:1;
+      transition:opacity .25s;
+      z-index:3;
+    }
+
+    .uae-player.hide-controls .uae-player-controls {
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .uae-player-buttons {
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .uae-player button {
+      background:transparent;
+      border:0;
+      color:white;
+      cursor:pointer;
+      font-size:19px;
+      padding:5px;
+      min-width:30px;
+    }
+
+    .uae-player button:focus-visible {
+      outline:2px solid #e50914;
+      border-radius:5px;
+    }
+
+    .uae-player-time {
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .uae-player-progress {
+      width:100%;
+      height:5px;
+      accent-color:#e50914;
+      cursor:pointer;
+    }
+
+    .uae-player-spacer {
+      flex:1;
+    }
+
+    .uae-player-brand {
+      position:absolute;
+      top:12px;
+      right:14px;
+      z-index:2;
+      font-weight:bold;
+      letter-spacing:2px;
+      color:white;
+      text-shadow:0 2px 5px #000;
+      pointer-events:none;
+    }
+
+    .uae-player-play-center {
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      width:58px;
+      height:58px;
+      border-radius:50%;
+      background:rgba(229,9,20,.9)!important;
+      font-size:25px!important;
+      z-index:2;
+    }
+
+    .uae-player-message {
+      color:#aaa;
+      padding:15px;
+      text-align:center;
+    }
+
+    @media(max-width:600px) {
+      .uae-player-controls {
+        gap:5px;
+        padding:25px 8px 8px;
+      }
+
+      .uae-player button {
+        font-size:16px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+// ===============================
+// إنشاء مشغّل MP4
+// ===============================
+
+function createCustomPlayer(container, videoURL, title) {
+  addPlayerStyles();
+
+  const player = document.createElement("div");
+  player.className = "uae-player";
+
+  const video = document.createElement("video");
+  video.src = videoURL;
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.controls = false;
+
+  const brand = document.createElement("div");
+  brand.className = "uae-player-brand";
+  brand.textContent = "UAE TV";
+
+  const centerPlay = document.createElement("button");
+  centerPlay.className = "uae-player-play-center";
+  centerPlay.type = "button";
+  centerPlay.textContent = "▶";
+  centerPlay.setAttribute("aria-label", "تشغيل");
+
+  const controls = document.createElement("div");
+  controls.className = "uae-player-controls";
+
+  const progress = document.createElement("input");
+  progress.className = "uae-player-progress";
+  progress.type = "range";
+  progress.min = "0";
+  progress.max = "100";
+  progress.value = "0";
+  progress.setAttribute("aria-label", "تقدم الفيديو");
+
+  const buttons = document.createElement("div");
+  buttons.className = "uae-player-buttons";
+
+  const playButton = document.createElement("button");
+  playButton.type = "button";
+  playButton.textContent = "▶";
+  playButton.setAttribute("aria-label", "تشغيل");
+
+  const time = document.createElement("span");
+  time.className = "uae-player-time";
+  time.textContent = "00:00 / 00:00";
+
+  const spacer = document.createElement("span");
+  spacer.className = "uae-player-spacer";
+
+  const muteButton = document.createElement("button");
+  muteButton.type = "button";
+  muteButton.textContent = "🔊";
+  muteButton.setAttribute("aria-label", "كتم الصوت");
+
+  const fullscreenButton = document.createElement("button");
+  fullscreenButton.type = "button";
+  fullscreenButton.textContent = "⛶";
+  fullscreenButton.setAttribute("aria-label", "ملء الشاشة");
+
+  buttons.append(
+    playButton,
+    time,
+    spacer,
+    muteButton,
+    fullscreenButton
+  );
+
+  controls.append(progress, buttons);
+
+  player.append(video, brand, centerPlay, controls);
+  container.replaceChildren(player);
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "00:00";
+
+    const minutes = Math.floor(seconds / 60);
+    const remaining = Math.floor(seconds % 60);
+
+    return (
+      String(minutes).padStart(2, "0") +
+      ":" +
+      String(remaining).padStart(2, "0")
+    );
+  }
+
+  function togglePlay() {
+    if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }
+
+  function updatePlayButtons() {
+    const playing = !video.paused;
+
+    playButton.textContent = playing ? "Ⅱ" : "▶";
+    centerPlay.textContent = playing ? "Ⅱ" : "▶";
+    centerPlay.style.display = playing ? "none" : "block";
+  }
+
+  playButton.addEventListener("click", togglePlay);
+  centerPlay.addEventListener("click", togglePlay);
+  video.addEventListener("click", togglePlay);
+
+  video.addEventListener("play", updatePlayButtons);
+  video.addEventListener("pause", updatePlayButtons);
+  video.addEventListener("ended", updatePlayButtons);
+
+  video.addEventListener("timeupdate", () => {
+    if (!video.duration) return;
+
+    progress.value = (video.currentTime / video.duration) * 100;
+
+    time.textContent =
+      formatTime(video.currentTime) +
+      " / " +
+      formatTime(video.duration);
+  });
+
+  video.addEventListener("loadedmetadata", () => {
+    time.textContent =
+      "00:00 / " + formatTime(video.duration);
+  });
+
+  progress.addEventListener("input", () => {
+    if (!video.duration) return;
+
+    video.currentTime =
+      (Number(progress.value) / 100) * video.duration;
+  });
+
+  muteButton.addEventListener("click", () => {
+    video.muted = !video.muted;
+    muteButton.textContent = video.muted ? "🔇" : "🔊";
+  });
+
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (player.requestFullscreen) {
+        await player.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    } catch (error) {
+      console.error("Fullscreen:", error);
+    }
+  });
+
+  let hideTimer;
+
+  function showControls() {
+    player.classList.remove("hide-controls");
+
+    clearTimeout(hideTimer);
+
+    if (!video.paused) {
+      hideTimer = setTimeout(() => {
+        player.classList.add("hide-controls");
+      }, 3500);
+    }
+  }
+
+  player.addEventListener("mousemove", showControls);
+  player.addEventListener("touchstart", showControls);
+  player.addEventListener("click", showControls);
+
+  video.addEventListener("play", showControls);
+
+  video.addEventListener("error", () => {
+    container.innerHTML = `
+      <p class="uae-player-message">
+        تعذر تشغيل الفيديو. تأكد من الرابط وصلاحية الوصول إليه.
+      </p>
+    `;
+  });
+
+  video.play().catch(() => {
+    updatePlayButtons();
+  });
+
+  return video;
+}
+
+// ===============================
 // تفاصيل المحتوى وتشغيل الفيديو
 // ===============================
 
@@ -510,18 +838,21 @@ function openMovie(item) {
 
     <div id="videoPlayer" style="
       width:100%;
-      aspect-ratio:16/9;
-      background:#000;
       margin-top:20px;
-      border-radius:10px;
-      overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:center;
     ">
-      <p style="color:#aaa;text-align:center;padding:15px">
+      <div style="
+        width:100%;
+        aspect-ratio:16/9;
+        background:#000;
+        border-radius:12px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#aaa;
+        text-align:center;
+      ">
         اضغط مشاهدة الآن لتشغيل الفيديو
-      </p>
+      </div>
     </div>
 
     <button id="watchMovie" style="
@@ -560,7 +891,6 @@ function openMovie(item) {
 
     const youtubeID = getYouTubeID(item.video);
 
-    // تشغيل يوتيوب داخل الموقع
     if (youtubeID) {
       const iframe = document.createElement("iframe");
 
@@ -571,9 +901,8 @@ function openMovie(item) {
 
       iframe.title = item.title || "UAE TV Video";
       iframe.style.width = "100%";
-      iframe.style.height = "100%";
+      iframe.style.aspectRatio = "16/9";
       iframe.style.border = "0";
-
       iframe.allow =
         "autoplay; encrypted-media; picture-in-picture; fullscreen";
 
@@ -582,27 +911,7 @@ function openMovie(item) {
       player.replaceChildren(iframe);
 
     } else {
-      // تشغيل الفيديو المباشر مثل MP4
-      const video = document.createElement("video");
-
-      video.src = item.video;
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.style.width = "100%";
-      video.style.height = "100%";
-      video.style.background = "#000";
-
-      video.onerror = () => {
-        alert("تعذر تشغيل الفيديو. تأكد من رابط الفيديو وصلاحية الوصول إليه.");
-      };
-
-      player.replaceChildren(video);
-
-      video.play().catch(() => {
-        // قد يحتاج المستخدم للضغط على زر التشغيل بسبب إعدادات المتصفح
-      });
+      createCustomPlayer(player, item.video, item.title);
     }
   };
 
@@ -619,6 +928,14 @@ function closeMovieModal() {
   const player = document.querySelector("#videoPlayer");
 
   if (player) {
+    const video = player.querySelector("video");
+
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+
     player.replaceChildren();
   }
 }
