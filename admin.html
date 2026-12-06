@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAE TV | Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#080808;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:25px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #292929;
+  padding-bottom:20px;
+}
+h1{color:#e50914}
+.container{max-width:850px;margin:35px auto}
+.panel{
+  background:#151515;
+  padding:25px;
+  border-radius:14px;
+  margin-bottom:20px;
+}
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  margin:8px 0 15px;
+  background:#222;
+  color:white;
+  border:1px solid #444;
+  border-radius:8px;
+}
+button{
+  background:#e50914;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid #333;
+  padding:15px 0;
+}
+.item button{margin:3px}
+.delete{background:#555}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🇦🇪 UAE TV ADMIN</h1>
+  <span>لوحة التحكم</span>
+</header>
+
+<div class="container">
+
+<section class="panel" id="login">
+  <h2>دخول الأدمن</h2>
+  <input id="pin" type="password" placeholder="رقم PIN">
+  <button onclick="loginAdmin()">دخول</button>
+  <p id="loginMessage"></p>
+</section>
+
+<section class="hidden" id="dashboard">
+
+  <div class="panel">
+    <h2>إضافة محتوى</h2>
+
+    <input id="title" placeholder="اسم الفيلم أو المسلسل">
+    <input id="year" placeholder="سنة الإنتاج">
+    <input id="image" placeholder="رابط صورة الغلاف">
+    <input id="video" placeholder="رابط المشاهدة">
+
+    <textarea id="description" placeholder="وصف المحتوى"></textarea>
+
+    <select id="type">
+      <option value="movie">فيلم</option>
+      <option value="series">مسلسل</option>
+    </select>
+
+    <select id="kidsSafe">
+      <option value="true">مناسب للأطفال</option>
+      <option value="false">غير مناسب للأطفال</option>
+    </select>
+
+    <button onclick="saveContent()">حفظ المحتوى</button>
+    <p id="message"></p>
+  </div>
+
+  <div class="panel">
+    <h2>المحتوى الحالي</h2>
+    <div id="contentList"></div>
+  </div>
+
+</section>
+</div>
+
+<script>
+let editingId = null;
+
+function loginAdmin(){
+  const savedPin = localStorage.getItem("uaeTVAdminPIN");
+
+  if(!savedPin){
+    const pin = document.getElementById("pin").value;
+
+    if(!/^\d{4,8}$/.test(pin)){
+      document.getElementById("loginMessage").textContent =
+        "اختر PIN من 4 إلى 8 أرقام.";
+      return;
+    }
+
+    localStorage.setItem("uaeTVAdminPIN",pin);
+  }
+
+  if(document.getElementById("pin").value ===
+     localStorage.getItem("uaeTVAdminPIN")){
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    showContent();
+  }else{
+    document.getElementById("loginMessage").textContent =
+      "رقم PIN غير صحيح.";
+  }
+}
+
+function getContent(){
+  try{
+    const data = JSON.parse(
+      localStorage.getItem("uaeTVContent") || '{"movies":[],"series":[]}'
+    );
+    return {
+      movies:Array.isArray(data.movies)?data.movies:[],
+      series:Array.isArray(data.series)?data.series:[]
+    };
+  }catch{
+    return {movies:[],series:[]};
+  }
+}
+
+function saveContent(){
+  const title = document.getElementById("title").value.trim();
+
+  if(!title){
+    alert("اكتب اسم المحتوى.");
+    return;
+  }
+
+  const data = getContent();
+  const type = document.getElementById("type").value;
+  const list = type === "movie" ? data.movies : data.series;
+
+  const item = {
+    id: editingId || Date.now().toString(),
+    title,
+    year: document.getElementById("year").value.trim(),
+    image: document.getElementById("image").value.trim(),
+    video: document.getElementById("video").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    kidsSafe: document.getElementById("kidsSafe").value === "true"
+  };
+
+  if(editingId){
+    const index = list.findIndex(x=>x.id === editingId);
+    if(index !== -1) list[index] = item;
+  }else{
+    list.push(item);
+  }
+
+  localStorage.setItem("uaeTVContent",JSON.stringify(data));
+
+  editingId = null;
+  clearForm();
+  showContent();
+
+  document.getElementById("message").textContent = "تم حفظ المحتوى.";
+}
+
+function clearForm(){
+  ["title","year","image","video","description"].forEach(id=>{
+    document.getElementById(id).value = "";
+  });
+}
+
+function showContent(){
+  const data = getContent();
+  const all = [
+    ...data.movies.map(x=>({...x,type:"movie"})),
+    ...data.series.map(x=>({...x,type:"series"}))
+  ];
+
+  const list = document.getElementById("contentList");
+  list.innerHTML = "";
+
+  if(!all.length){
+    list.textContent = "ما تمت إضافة أي محتويات بعد.";
+    return;
+  }
+
+  all.forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const name = document.createElement("span");
+    name.textContent = item.title + " — " +
+      (item.type === "movie" ? "فيلم" : "مسلسل");
+
+    const actions = document.createElement("div");
+
+    const edit = document.createElement("button");
+    edit.textContent = "تعديل";
+    edit.onclick = ()=>editContent(item.id,item.type);
+
+    const del = document.createElement("button");
+    del.textContent = "حذف";
+    del.className = "delete";
+    del.onclick = ()=>deleteContent(item.id,item.type);
+
+    actions.append(edit,del);
+    row.append(name,actions);
+    list.appendChild(row);
+  });
+}
+
+function editContent(id,type){
+  const data = getContent();
+  const list = type === "movie" ? data.movies : data.series;
+  const item = list.find(x=>x.id === id);
+
+  if(!item) return;
+
+  editingId = id;
+
+  document.getElementById("title").value = item.title || "";
+  document.getElementById("year").value = item.year || "";
+  document.getElementById("image").value = item.image || "";
+  document.getElementById("video").value = item.video || "";
+  document.getElementById("description").value = item.description || "";
+  document.getElementById("type").value = type;
+  document.getElementById("kidsSafe").value = String(!!item.kidsSafe);
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteContent(id,type){
+  if(!confirm("متأكد من حذف المحتوى؟")) return;
+
+  const data = getContent();
+  const key = type === "movie" ? "movies" : "series";
+
+  data[key] = data[key].filter(x=>x.id !== id);
+
+  localStorage.setItem("uaeTVContent",JSON.stringify(data));
+  showContent();
+}
+</script>
+
+</body>
+</html>
