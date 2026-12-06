@@ -29,6 +29,7 @@ try {
 let selectedAvatar = avatars[0];
 let editingProfile = null;
 let currentPlayingItem = null;
+let currentVideo = null;
 
 // ===============================
 // عناصر الصفحة
@@ -83,7 +84,9 @@ async function loadContent() {
   try {
     const response = await fetch(API, { cache: "no-store" });
 
-    if (!response.ok) throw new Error("Content loading failed");
+    if (!response.ok) {
+      throw new Error("Content loading failed");
+    }
 
     const data = await response.json();
 
@@ -116,8 +119,8 @@ function displayProfiles() {
       <div class="profile-avatar">
         <img src="${avatarURL(profile.avatar)}" alt="">
       </div>
-        <div class="profile-name"></div>
-        <div>${profile.isKids ? "🧒 وضع الأطفال" : ""}</div>
+      <div class="profile-name"></div>
+      <div>${profile.isKids ? "🧒 وضع الأطفال" : ""}</div>
     `;
 
     selectButton.querySelector(".profile-name").textContent = profile.name;
@@ -291,6 +294,12 @@ switchProfileBtn.addEventListener("click", () => {
     }
   }
 
+  if (currentVideo) {
+    saveCurrentVideoProgress();
+    currentVideo.pause();
+    currentVideo = null;
+  }
+
   homeScreen.hidden = true;
   profilesScreen.hidden = false;
 
@@ -304,6 +313,7 @@ switchProfileBtn.addEventListener("click", () => {
 function getWatchHistory() {
   try {
     const data = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}");
+
     return data && typeof data === "object" ? data : {};
   } catch {
     return {};
@@ -324,6 +334,7 @@ function getMovieKey(item) {
 
 function saveProgress(item, currentTime, duration) {
   if (!currentProfile || !item) return;
+
   if (!Number.isFinite(duration) || duration <= 0) return;
   if (!Number.isFinite(currentTime) || currentTime < 5) return;
 
@@ -335,7 +346,6 @@ function saveProgress(item, currentTime, duration) {
 
   const key = getMovieKey(item);
 
-  // إذا قرب الفيلم يخلص، نشيله من متابعة المشاهدة
   if (duration - currentTime < 30) {
     delete history[currentProfile][key];
   } else {
@@ -357,6 +367,16 @@ function saveProgress(item, currentTime, duration) {
   renderContinueWatching();
 }
 
+function saveCurrentVideoProgress() {
+  if (!currentVideo || !currentPlayingItem) return;
+
+  saveProgress(
+    currentPlayingItem,
+    currentVideo.currentTime,
+    currentVideo.duration
+  );
+}
+
 // ===============================
 // عرض متابعة المشاهدة
 // ===============================
@@ -367,7 +387,7 @@ function renderContinueWatching() {
   const history = getWatchHistory();
 
   const items = Object.values(history[currentProfile] || {})
-    .sort((a, b) => b.updatedAt - a.updatedAt);
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
   const profile = getCurrentProfile();
 
@@ -401,18 +421,17 @@ function renderContinueWatching() {
     );
 
     const progressText = document.createElement("p");
+    progressText.className = "continue-label";
     progressText.textContent = `وصلت إلى ${percentage}%`;
 
     const progressBar = document.createElement("div");
-    progressBar.style.cssText =
-      "height:5px;background:#333;margin:0 10px 12px;border-radius:5px;overflow:hidden";
+    progressBar.className = "continue-progress";
 
     const fill = document.createElement("div");
-    fill.style.cssText =
-      `height:100%;width:${percentage}%;background:#e50914`;
+    fill.className = "continue-progress-fill";
+    fill.style.width = `${percentage}%`;
 
     progressBar.appendChild(fill);
-
     card.append(img, title, progressText, progressBar);
 
     card.addEventListener("click", () => {
@@ -453,6 +472,7 @@ function setupCategories() {
 
 function matchesCategory(item) {
   if (currentCategory === "الكل") return true;
+
   return (item.category || "").trim() === currentCategory;
 }
 
@@ -613,126 +633,10 @@ function getYouTubeID(url) {
 }
 
 // ===============================
-// مشغّل الفيديو
-// ===============================
-
-function addPlayerStyles() {
-  if (document.querySelector("#uaePlayerStyles")) return;
-
-  const style = document.createElement("style");
-  style.id = "uaePlayerStyles";
-
-  style.textContent = `
-    .uae-player {
-      position:relative;
-      width:100%;
-      aspect-ratio:16/9;
-      background:#000;
-      overflow:hidden;
-      border-radius:12px;
-      margin-top:20px;
-      font-family:Arial,sans-serif;
-      color:white;
-    }
-
-    .uae-player video {
-      position:absolute;
-      inset:0;
-      width:100%;
-      height:100%;
-      border:0;
-      object-fit:contain;
-      background:#000;
-    }
-
-    .uae-player-controls {
-      position:absolute;
-      bottom:0;
-      left:0;
-      right:0;
-      padding:35px 12px 12px;
-      background:linear-gradient(transparent,rgba(0,0,0,.9));
-      display:flex;
-      flex-direction:column;
-      gap:9px;
-      opacity:1;
-      transition:opacity .25s;
-      z-index:3;
-    }
-
-    .uae-player.hide-controls .uae-player-controls {
-      opacity:0;
-      pointer-events:none;
-    }
-
-    .uae-player-buttons {
-      display:flex;
-      align-items:center;
-      gap:12px;
-    }
-
-    .uae-player button {
-      background:transparent;
-      border:0;
-      color:white;
-      cursor:pointer;
-      font-size:19px;
-      padding:5px;
-      min-width:30px;
-    }
-
-    .uae-player-time {
-      font-size:12px;
-      white-space:nowrap;
-    }
-
-    .uae-player-progress {
-      width:100%;
-      height:5px;
-      accent-color:#e50914;
-      cursor:pointer;
-    }
-
-    .uae-player-spacer {
-      flex:1;
-    }
-
-    .uae-player-brand {
-      position:absolute;
-      top:12px;
-      right:14px;
-      z-index:2;
-      font-weight:bold;
-      letter-spacing:2px;
-      color:white;
-      text-shadow:0 2px 5px #000;
-      pointer-events:none;
-    }
-
-    .uae-player-play-center {
-      position:absolute;
-      left:50%;
-      top:50%;
-      transform:translate(-50%,-50%);
-      width:58px;
-      height:58px;
-      border-radius:50%;
-      background:rgba(229,9,20,.9)!important;
-      font-size:25px!important;
-      z-index:2;
-    }
-  `;
-
-  document.head.appendChild(style);
-}
-
-// ===============================
 // إنشاء مشغّل MP4
 // ===============================
 
 function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
-  addPlayerStyles();
-
   const player = document.createElement("div");
   player.className = "uae-player";
 
@@ -740,6 +644,9 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
   video.src = videoURL;
   video.preload = "metadata";
   video.playsInline = true;
+  video.controls = false;
+
+  currentVideo = video;
 
   const brand = document.createElement("div");
   brand.className = "uae-player-brand";
@@ -824,8 +731,7 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
   video.addEventListener("pause", updatePlayButtons);
   video.addEventListener("ended", updatePlayButtons);
 
-  let lastSaved = 0;
-
+  // استكمال المشاهدة من آخر نقطة
   video.addEventListener("loadedmetadata", () => {
     if (
       resumeTime > 0 &&
@@ -837,8 +743,13 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
 
     time.textContent =
       formatTime(video.currentTime) + " / " + formatTime(video.duration);
+
+    progress.value = video.duration
+      ? (video.currentTime / video.duration) * 100
+      : 0;
   });
 
+  // تحديث الوقت وشريط التقدم
   video.addEventListener("timeupdate", () => {
     if (!video.duration) return;
 
@@ -848,18 +759,16 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
       formatTime(video.currentTime) +
       " / " +
       formatTime(video.duration);
+  });
 
+  // حفظ التقدم كل خمس ثوان
+  let lastSaved = 0;
+
+  video.addEventListener("timeupdate", () => {
     if (Date.now() - lastSaved >= 5000) {
       lastSaved = Date.now();
       saveProgress(item, video.currentTime, video.duration);
     }
-  });
-
-  progress.addEventListener("input", () => {
-    if (!video.duration) return;
-
-    video.currentTime =
-      (Number(progress.value) / 100) * video.duration;
   });
 
   // حفظ التقدم عند الإيقاف
@@ -867,14 +776,20 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
     saveProgress(item, video.currentTime, video.duration);
   });
 
-  // حفظ التقدم عند إغلاق النافذة
-  video.addEventListener("timeupdate", () => {
-    if (video.duration && video.currentTime > 5) {
-      currentPlayingItem = item;
-    }
+  // حفظ التقدم عند مغادرة الصفحة
+  video.addEventListener("seeking", () => {
+    saveProgress(item, video.currentTime, video.duration);
   });
 
-  // حذف الفيلم عند اكتماله
+  // تحريك شريط التقدم
+  progress.addEventListener("input", () => {
+    if (!video.duration) return;
+
+    video.currentTime =
+      (Number(progress.value) / 100) * video.duration;
+  });
+
+  // حذف الفيلم من متابعة المشاهدة عند اكتماله
   video.addEventListener("ended", () => {
     const history = getWatchHistory();
 
@@ -886,11 +801,13 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
     renderContinueWatching();
   });
 
+  // الصوت
   muteButton.addEventListener("click", () => {
     video.muted = !video.muted;
     muteButton.textContent = video.muted ? "🔇" : "🔊";
   });
 
+  // ملء الشاشة
   fullscreenButton.addEventListener("click", async () => {
     try {
       if (document.fullscreenElement) {
@@ -903,6 +820,7 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
     }
   });
 
+  // إخفاء أدوات التحكم تلقائياً
   let hideTimer;
 
   function showControls() {
@@ -923,10 +841,13 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
 
   video.addEventListener("play", showControls);
 
+  // خطأ تشغيل الفيديو
   video.addEventListener("error", () => {
     const message = document.createElement("p");
+
     message.textContent =
       "تعذر تشغيل الفيديو. تأكد من الرابط وصلاحية الوصول إليه.";
+
     message.className = "uae-player-message";
     container.replaceChildren(message);
   });
@@ -941,6 +862,14 @@ function createCustomPlayer(container, videoURL, item, resumeTime = 0) {
 // ===============================
 
 function openMovie(item, resumeTime = 0) {
+  if (!item) return;
+
+  if (currentVideo) {
+    saveCurrentVideoProgress();
+    currentVideo.pause();
+    currentVideo = null;
+  }
+
   currentPlayingItem = item;
 
   movieDetails.innerHTML = `
@@ -965,7 +894,7 @@ function openMovie(item, resumeTime = 0) {
       </div>
     </div>
 
-    <button id="watchMovie" style="
+    <button id="watchMovie" type="button" style="
       background:#e50914;
       color:white;
       border:0;
@@ -979,10 +908,13 @@ function openMovie(item, resumeTime = 0) {
   `;
 
   document.querySelector("#detailTitle").textContent = item.title || "";
+
   document.querySelector("#detailYear").textContent =
     "سنة الإنتاج: " + (item.year || "غير محدد");
+
   document.querySelector("#detailDescription").textContent =
     item.description || "";
+
   document.querySelector("#detailCategory").textContent =
     "التصنيف: " + (item.category || "غير محدد");
 
@@ -1013,11 +945,16 @@ function openMovie(item, resumeTime = 0) {
         "autoplay; encrypted-media; picture-in-picture; fullscreen";
 
       iframe.allowFullscreen = true;
+
       player.replaceChildren(iframe);
+
+      currentVideo = null;
 
     } else {
       createCustomPlayer(player, item.video, item, resumeTime);
     }
+
+    watchButton.hidden = true;
   };
 
   movieModal.hidden = false;
@@ -1028,34 +965,38 @@ function openMovie(item, resumeTime = 0) {
 // ===============================
 
 function closeMovieModal() {
+  if (currentVideo) {
+    saveCurrentVideoProgress();
+
+    currentVideo.pause();
+    currentVideo.removeAttribute("src");
+    currentVideo.load();
+
+    currentVideo = null;
+  }
+
   const player = document.querySelector("#videoPlayer");
 
   if (player) {
-    const video = player.querySelector("video");
-
-    if (video && currentPlayingItem) {
-      saveProgress(
-        currentPlayingItem,
-        video.currentTime,
-        video.duration
-      );
-
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-    }
-
     player.replaceChildren();
   }
 
   movieModal.hidden = true;
   currentPlayingItem = null;
+
   renderContinueWatching();
 }
 
 if (closeModalBtn) {
   closeModalBtn.addEventListener("click", closeMovieModal);
 }
+
+// إغلاق النافذة عند الضغط خارجها
+movieModal.addEventListener("click", event => {
+  if (event.target === movieModal) {
+    closeMovieModal();
+  }
+});
 
 // ===============================
 // التنقل
