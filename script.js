@@ -39,7 +39,10 @@ const movieModal = document.querySelector("#movieModal");
 const movieDetails = document.querySelector("#movieDetails");
 const closeModalBtn = document.querySelector("#closeModalBtn");
 
+// ===============================
 // الملفات الشخصية
+// ===============================
+
 let profiles = [];
 
 try {
@@ -95,7 +98,7 @@ function getCurrentProfile() {
 }
 
 // ===============================
-// الملفات الشخصية
+// عرض الملفات الشخصية
 // ===============================
 
 function displayProfiles() {
@@ -106,6 +109,7 @@ function displayProfiles() {
     card.className = "profile-card";
 
     const selectButton = document.createElement("button");
+    selectButton.type = "button";
     selectButton.className = "profile-card";
 
     selectButton.innerHTML = `
@@ -120,6 +124,7 @@ function displayProfiles() {
     selectButton.onclick = () => selectProfile(profile.id);
 
     const editButton = document.createElement("button");
+    editButton.type = "button";
     editButton.className = "profile-edit";
     editButton.textContent = "تعديل";
     editButton.onclick = () => editProfile(profile.id);
@@ -128,6 +133,10 @@ function displayProfiles() {
     profilesList.appendChild(card);
   });
 }
+
+// ===============================
+// إضافة وتعديل الحسابات
+// ===============================
 
 function openProfileForm(existing = null) {
   editingProfile = existing;
@@ -240,7 +249,7 @@ function editProfile(id) {
 }
 
 // ===============================
-// اختيار الملف الشخصي
+// اختيار الحساب
 // ===============================
 
 function selectProfile(id) {
@@ -259,11 +268,15 @@ function selectProfile(id) {
     const banner = document.createElement("div");
     banner.className = "kids-banner";
     banner.textContent = "🧒 أنت الآن في وضع الأطفال";
-    homeScreen.querySelector("main").prepend(banner);
+
+    const main = homeScreen.querySelector("main");
+    if (main) main.prepend(banner);
   }
 
   displayMovies(movies);
   displaySeries(series);
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 switchProfileBtn.addEventListener("click", () => {
@@ -428,26 +441,55 @@ searchInput.addEventListener("input", () => {
 });
 
 // ===============================
+// التنقل بين الأقسام
+// ===============================
+
+document.querySelectorAll("[data-section]").forEach(button => {
+  button.addEventListener("click", () => {
+    const section = button.dataset.section;
+
+    if (section === "home") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    if (section === "movies" && moviesContainer) {
+      moviesContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    if (section === "series" && seriesContainer) {
+      seriesContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  });
+});
+
+// ===============================
 // شاشة البداية واختيار الحساب
 // ===============================
 
 async function startApp() {
-  // إخفاء القائمة والحسابات أثناء المقدمة
   profilesScreen.hidden = true;
   homeScreen.hidden = true;
 
-  // تحميل الحسابات والمحتوى
   displayProfiles();
+
   await loadContent();
 
-  // عرض المقدمة
   setTimeout(() => {
     splashScreen.classList.add("hide");
 
-    // بعد انتهاء المقدمة، عرض الحسابات دائماً
     setTimeout(() => {
       splashScreen.hidden = true;
 
+      // عرض الحسابات دائماً عند فتح الموقع
       homeScreen.hidden = true;
       profilesScreen.hidden = false;
 
