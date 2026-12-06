@@ -94,6 +94,112 @@ button,input{font-family:inherit}
 #watchMovie{background:#e50914;color:white;border:none;padding:13px 25px;border-radius:7px;cursor:pointer}
 .kids-banner{background:#173b76;padding:15px;text-align:center}
 
+/* SUBSCRIPTIONS */
+.plans-section{
+  padding:65px 5%;
+  text-align:center;
+  background:linear-gradient(180deg,#101010,#080808);
+  scroll-margin-top:90px;
+}
+.plans-section h2{
+  font-size:32px;
+  margin:0 0 12px;
+}
+.plans-description{
+  color:#aaa;
+  margin-bottom:40px;
+  line-height:1.8;
+}
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:22px;
+  max-width:1000px;
+  margin:auto;
+  align-items:stretch;
+}
+.plan-card{
+  background:#191919;
+  border:1px solid #333;
+  border-radius:16px;
+  padding:30px 22px;
+  position:relative;
+  transition:.25s;
+}
+.plan-card:hover{
+  transform:translateY(-6px);
+  border-color:#e50914;
+}
+.plan-card.featured{
+  border:2px solid #e50914;
+  box-shadow:0 0 25px rgba(229,9,20,.13);
+}
+.plan-badge{
+  position:absolute;
+  top:-13px;
+  right:50%;
+  transform:translateX(50%);
+  background:#e50914;
+  color:white;
+  padding:6px 17px;
+  border-radius:20px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.plan-card h3{
+  font-size:23px;
+  margin:10px 0;
+}
+.plan-price{
+  font-size:30px;
+  font-weight:bold;
+  color:#e50914;
+  margin:22px 0;
+  direction:ltr;
+}
+.plan-price small{
+  font-size:13px;
+  color:#aaa;
+  font-weight:normal;
+}
+.plan-card ul{
+  list-style:none;
+  padding:0;
+  margin:20px 0;
+  line-height:2.7;
+  color:#ddd;
+  text-align:right;
+}
+.plan-card li::before{
+  content:"✓";
+  color:#e50914;
+  margin-left:9px;
+  font-weight:bold;
+}
+.plan-card button{
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:8px;
+  background:#e50914;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition:.2s;
+}
+.plan-card button:hover{
+  background:#b80710;
+}
+.plan-card .free-button{
+  background:#333;
+}
+.subscription-note{
+  color:#777;
+  font-size:12px;
+  margin-top:25px;
+  line-height:1.8;
+}
+
 /* FOOTER */
 .footer{border-top:1px solid #292929;text-align:center;padding:30px 15px;color:#777;font-size:13px}
 
@@ -101,7 +207,7 @@ button,input{font-family:inherit}
 @media(max-width:650px){
 .main-header{padding:13px 4%;flex-wrap:wrap}
 .main-header h1{font-size:24px}
-.main-header nav{order:3;width:100%;justify-content:center}
+.main-header nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}
 .main-header nav button{padding:9px;font-size:13px}
 .hero-section{min-height:340px;padding:35px 6%}
 .hero-content h2{font-size:37px}
@@ -109,6 +215,9 @@ button,input{font-family:inherit}
 .movies-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .content-section{padding-right:4%;padding-left:4%}
 .categories-section{padding-right:4%;padding-left:4%}
+.plans-section{padding:45px 4%}
+.plans-section h2{font-size:26px}
+.plan-card.featured{transform:none}
 }
 </style>
 </head>
@@ -177,6 +286,7 @@ button,input{font-family:inherit}
       <button data-section="home">الرئيسية</button>
       <button data-section="movies">الأفلام</button>
       <button data-section="series">المسلسلات</button>
+      <button data-section="subscriptions">الاشتراكات</button>
     </nav>
 
     <button id="switchProfileBtn">الحساب</button>
@@ -225,6 +335,84 @@ button,input{font-family:inherit}
       <div id="seriesContainer" class="movies-grid"></div>
     </section>
 
+    <!-- SUBSCRIPTIONS -->
+    <section class="plans-section" id="subscriptionsSection">
+
+      <h2>اشتراكات UAE TV</h2>
+      <p class="plans-description">
+        اختر الباقة المناسبة لك واستمتع بتجربة مشاهدة مميزة.
+      </p>
+
+      <div class="plans-grid">
+
+        <!-- FREE -->
+        <div class="plan-card">
+          <h3>Free</h3>
+          <div class="plan-price">مجاناً</div>
+
+          <ul>
+            <li>الوصول للمحتوى المجاني</li>
+            <li>ملف شخصي واحد</li>
+            <li>تصفح الأفلام والمسلسلات</li>
+            <li>قائمة المفضلة</li>
+          </ul>
+
+          <button class="free-button" onclick="alert('أنت تستخدم الباقة المجانية')">
+            الباقة المجانية
+          </button>
+        </div>
+
+        <!-- MONTHLY -->
+        <div class="plan-card featured">
+          <span class="plan-badge">الأكثر شعبية</span>
+
+          <h3>Premium شهري</h3>
+          <div class="plan-price">
+            19.99 <small>AED / شهرياً</small>
+          </div>
+
+          <ul>
+            <li>جميع مميزات الباقة المجانية</li>
+            <li>مشاهدة بدون إعلانات</li>
+            <li>عدة ملفات شخصية</li>
+            <li>قسم الأطفال</li>
+            <li>قائمة مفضلة</li>
+          </ul>
+
+          <button onclick="alert('الاشتراك والدفع غير متاحين حالياً')">
+            اشترك الآن
+          </button>
+        </div>
+
+        <!-- YEARLY -->
+        <div class="plan-card">
+          <h3>Premium سنوي</h3>
+
+          <div class="plan-price">
+            179.99 <small>AED / سنوياً</small>
+          </div>
+
+          <ul>
+            <li>جميع مميزات Premium</li>
+            <li>اشتراك لمدة سنة</li>
+            <li>عدة ملفات شخصية</li>
+            <li>مشاهدة بدون إعلانات</li>
+            <li>قسم الأطفال</li>
+          </ul>
+
+          <button onclick="alert('الاشتراك والدفع غير متاحين حالياً')">
+            اشترك الآن
+          </button>
+        </div>
+
+      </div>
+
+      <p class="subscription-note">
+        الباقات والأسعار تجريبية حالياً. الاشتراكات والدفع غير مفعّلين.
+      </p>
+
+    </section>
+
   </main>
 
   <footer class="footer">
@@ -246,5 +434,30 @@ button,input{font-family:inherit}
 </div>
 
 <script src="script.js"></script>
+
+<!-- SUBSCRIPTIONS NAVIGATION -->
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const subscriptionButton = document.querySelector(
+    '[data-section="subscriptions"]'
+  );
+
+  const subscriptionsSection = document.getElementById(
+    "subscriptionsSection"
+  );
+
+  if(subscriptionButton && subscriptionsSection){
+    subscriptionButton.addEventListener("click", function(){
+      subscriptionsSection.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+      });
+    });
+  }
+
+});
+</script>
+
 </body>
 </html>
