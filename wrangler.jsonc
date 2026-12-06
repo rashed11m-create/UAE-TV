@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "uae-tv",
-  "main": "worker.js",
+  "main": "./worker.js",
   "compatibility_date": "2026-12-06",
   "assets": {
     "directory": "./",
@@ -10,7 +10,7 @@
   "kv_namespaces": [
     {
       "binding": "UAE_TV_DATA",
-      "id": "PUT_YOUR_NAMESPACE_ID_HERE"
+      "id": "9510a7b8513e43e29572d3f745bcd160"
     }
   ]
 }
