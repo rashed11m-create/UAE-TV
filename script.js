@@ -2,115 +2,97 @@
 // UAE TV - Main JavaScript
 // ===============================
 
-// الأفلام
-const movies = [
-  {
-    title: "الفيلم الأول",
-    year: "2026",
-    image: "https://placehold.co/600x900/181818/ffffff?text=UAE+TV",
-    description: "وصف الفيلم الأول.",
-    video: "",
-    kidsSafe: true
-  },
-  {
-    title: "الفيلم الثاني",
-    year: "2025",
-    image: "https://placehold.co/600x900/181818/ffffff?text=UAE+TV",
-    description: "وصف الفيلم الثاني.",
-    video: "",
-    kidsSafe: false
-  },
-  {
-    title: "الفيلم الثالث",
-    year: "2024",
-    image: "https://placehold.co/600x900/181818/ffffff?text=UAE+TV",
-    description: "وصف الفيلم الثالث.",
-    video: "",
-    kidsSafe: true
-  }
-];
+// المحتوى من قاعدة بيانات Cloudflare
+let movies = [];
+let series = [];
 
-// المسلسلات
-const series = [];
+const API = “/api/content”;
 
 // الصور الشخصية
 const avatars = [
-  "Rashed",
-  "Ahmed",
-  "Mohammed",
-  "Ali",
-  "Sara",
-  "Mariam",
-  "Noor",
-  "Omar"
+“Rashed”, “Ahmed”, “Mohammed”, “Ali”,
+“Sara”, “Mariam”, “Noor”, “Omar”
 ];
 
-// رابط الصورة الشخصية
 function avatarURL(seed) {
-  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
+return https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)};
 }
 
 // عناصر الصفحة
-const splashScreen = document.querySelector("#splashScreen");
-const profilesScreen = document.querySelector("#profilesScreen");
-const profilesList = document.querySelector("#profilesList");
-const homeScreen = document.querySelector("#homeScreen");
+const splashScreen = document.querySelector(”#splashScreen”);
+const profilesScreen = document.querySelector(”#profilesScreen”);
+const profilesList = document.querySelector(”#profilesList”);
+const homeScreen = document.querySelector(”#homeScreen”);
 
-const addProfileBtn = document.querySelector("#addProfileBtn");
-const switchProfileBtn = document.querySelector("#switchProfileBtn");
+const addProfileBtn = document.querySelector(”#addProfileBtn”);
+const switchProfileBtn = document.querySelector(”#switchProfileBtn”);
 
-const profileFormElement = document.querySelector("#profileForm");
-const profileNameInput = document.querySelector("#profileName");
-const kidsModeInput = document.querySelector("#kidsMode");
-const avatarPicker = document.querySelector(".avatar-picker");
-const cancelProfileBtn = document.querySelector("#cancelProfileBtn");
+const profileFormElement = document.querySelector(”#profileForm”);
+const profileNameInput = document.querySelector(”#profileName”);
+const kidsModeInput = document.querySelector(”#kidsMode”);
+const avatarPicker = document.querySelector(”.avatar-picker”);
+const cancelProfileBtn = document.querySelector(”#cancelProfileBtn”);
 
-const moviesContainer = document.querySelector("#moviesContainer");
-const seriesContainer = document.querySelector("#seriesContainer");
-const searchInput = document.querySelector("#searchInput");
+const moviesContainer = document.querySelector(”#moviesContainer”);
+const seriesContainer = document.querySelector(”#seriesContainer”);
+const searchInput = document.querySelector(”#searchInput”);
 
-const movieModal = document.querySelector("#movieModal");
-const movieDetails = document.querySelector("#movieDetails");
-const closeModalBtn = document.querySelector("#closeModalBtn");
+const movieModal = document.querySelector(”#movieModal”);
+const movieDetails = document.querySelector(”#movieDetails”);
+const closeModalBtn = document.querySelector(”#closeModalBtn”);
 
 // البيانات المحفوظة
 let profiles = [];
 
 try {
-  profiles = JSON.parse(
-    localStorage.getItem("uaeTVProfiles") || "[]"
-  );
-
-  if (!Array.isArray(profiles)) {
-    profiles = [];
-  }
+profiles = JSON.parse(localStorage.getItem(“uaeTVProfiles”) || “[]”);
+if (!Array.isArray(profiles)) profiles = [];
 } catch {
-  profiles = [];
+profiles = [];
 }
 
 profiles.forEach(profile => {
-  if (profile.isKids === undefined) {
-    profile.isKids = false;
-  }
+if (profile.isKids === undefined) profile.isKids = false;
 });
 
-let currentProfile = localStorage.getItem("uaeTVCurrentProfile");
-let parentPIN = localStorage.getItem("uaeTVParentPIN");
+let currentProfile = localStorage.getItem(“uaeTVCurrentProfile”);
+let parentPIN = localStorage.getItem(“uaeTVParentPIN”);
 
 let selectedAvatar = avatars[0];
 let editingProfile = null;
 
+// ===============================
+// تحميل المحتوى من الخادم
+// ===============================
+
+async function loadContent() {
+try {
+const response = await fetch(API, { cache: “no-store” });
+
+if (!response.ok) {
+  throw new Error("تعذر تحميل المحتوى.");
+}
+const data = await response.json();
+movies = Array.isArray(data.movies) ? data.movies : [];
+series = Array.isArray(data.series) ? data.series : [];
+return true;
+
+} catch (error) {
+console.error(“UAE TV API:”, error);
+movies = [];
+series = [];
+return false;
+}
+}
+
 // حفظ الملفات الشخصية
 function saveProfiles() {
-  localStorage.setItem(
-    "uaeTVProfiles",
-    JSON.stringify(profiles)
-  );
+localStorage.setItem(“uaeTVProfiles”, JSON.stringify(profiles));
 }
 
 // الملف الشخصي الحالي
 function getCurrentProfile() {
-  return profiles.find(profile => profile.id === currentProfile);
+return profiles.find(profile => profile.id === currentProfile);
 }
 
 // ===============================
@@ -118,37 +100,31 @@ function getCurrentProfile() {
 // ===============================
 
 function displayProfiles() {
-  profilesList.innerHTML = "";
+profilesList.innerHTML = “”;
 
-  profiles.forEach(profile => {
-    const card = document.createElement("div");
-    card.className = "profile-card";
+profiles.forEach(profile => {
+const card = document.createElement(“div”);
+card.className = “profile-card”;
 
-    const selectButton = document.createElement("button");
-    selectButton.className = "profile-card";
+const selectButton = document.createElement("button");
+selectButton.className = "profile-card";
+selectButton.innerHTML = `
+  <div class="profile-avatar">
+    <img src="${avatarURL(profile.avatar)}" alt="">
+  </div>
+  <div class="profile-name"></div>
+  <div>${profile.isKids ? "🧒 وضع الأطفال" : ""}</div>
+`;
+selectButton.querySelector(".profile-name").textContent = profile.name;
+selectButton.onclick = () => selectProfile(profile.id);
+const editButton = document.createElement("button");
+editButton.className = "profile-edit";
+editButton.textContent = "تعديل";
+editButton.onclick = () => editProfile(profile.id);
+card.append(selectButton, editButton);
+profilesList.appendChild(card);
 
-    selectButton.innerHTML = `
-      <div class="profile-avatar">
-        <img src="${avatarURL(profile.avatar)}" alt="">
-      </div>
-      <div class="profile-name"></div>
-      <div>${profile.isKids ? "🧒 وضع الأطفال" : ""}</div>
-    `;
-
-    selectButton.querySelector(".profile-name").textContent =
-      profile.name;
-
-    selectButton.onclick = () => selectProfile(profile.id);
-
-    const editButton = document.createElement("button");
-    editButton.className = "profile-edit";
-    editButton.textContent = "تعديل";
-
-    editButton.onclick = () => editProfile(profile.id);
-
-    card.append(selectButton, editButton);
-    profilesList.appendChild(card);
-  });
+});
 }
 
 // ===============================
@@ -156,133 +132,106 @@ function displayProfiles() {
 // ===============================
 
 function openProfileForm(existing = null) {
-  editingProfile = existing;
+editingProfile = existing;
 
-  selectedAvatar = existing
-    ? existing.avatar
-    : avatars[0];
+selectedAvatar = existing ? existing.avatar : avatars[0];
 
-  profileFormElement.hidden = false;
-  profilesList.hidden = true;
-  addProfileBtn.hidden = true;
+profileFormElement.hidden = false;
+profilesList.hidden = true;
+addProfileBtn.hidden = true;
 
-  profileNameInput.value = existing
-    ? existing.name
-    : "";
+profileNameInput.value = existing ? existing.name : “”;
+kidsModeInput.checked = existing ? !!existing.isKids : false;
 
-  kidsModeInput.checked = existing
-    ? !!existing.isKids
-    : false;
+avatarPicker.innerHTML = “”;
 
-  avatarPicker.innerHTML = "";
+avatars.forEach(seed => {
+const option = document.createElement(“button”);
 
-  avatars.forEach(seed => {
-    const option = document.createElement("button");
+option.type = "button";
+option.className = "avatar-option";
+if (seed === selectedAvatar) option.classList.add("selected");
+option.innerHTML = `<img src="${avatarURL(seed)}" alt="">`;
+option.onclick = () => {
+  selectedAvatar = seed;
+  avatarPicker.querySelectorAll(".avatar-option")
+    .forEach(item => item.classList.remove("selected"));
+  option.classList.add("selected");
+};
+avatarPicker.appendChild(option);
 
-    option.type = "button";
-    option.className = "avatar-option";
-
-    if (seed === selectedAvatar) {
-      option.classList.add("selected");
-    }
-
-    option.innerHTML = `
-      <img src="${avatarURL(seed)}" alt="">
-    `;
-
-    option.onclick = () => {
-      selectedAvatar = seed;
-
-      avatarPicker
-        .querySelectorAll(".avatar-option")
-        .forEach(item => item.classList.remove("selected"));
-
-      option.classList.add("selected");
-    };
-
-    avatarPicker.appendChild(option);
-  });
+});
 }
 
-// إغلاق نموذج الملف الشخصي
 function closeProfileForm() {
-  profileFormElement.hidden = true;
-  profilesList.hidden = false;
-  addProfileBtn.hidden = false;
-  editingProfile = null;
+profileFormElement.hidden = true;
+profilesList.hidden = false;
+addProfileBtn.hidden = false;
+editingProfile = null;
 }
 
 // حفظ الملف الشخصي
-profileFormElement.addEventListener("submit", event => {
-  event.preventDefault();
+profileFormElement.addEventListener(“submit”, event => {
+event.preventDefault();
 
-  const name = profileNameInput.value.trim();
+const name = profileNameInput.value.trim();
 
-  if (!name) {
-    alert("اكتب الاسم أولاً.");
-    return;
-  }
+if (!name) {
+alert(“اكتب الاسم أولاً.”);
+return;
+}
 
-  const wantsKids = kidsModeInput.checked;
+const wantsKids = kidsModeInput.checked;
 
-  if (wantsKids && !parentPIN) {
-    const pin = prompt("أنشئ رقم PIN لولي الأمر من 4 أرقام:");
+if (wantsKids && !parentPIN) {
+const pin = prompt(“أنشئ رقم PIN لولي الأمر من 4 أرقام:”);
 
-    if (!/^\d{4}$/.test(pin || "")) {
-      alert("لازم يكون الرقم 4 أرقام.");
-      return;
-    }
+if (!/^\d{4}$/.test(pin || "")) {
+  alert("لازم يكون الرقم 4 أرقام.");
+  return;
+}
+const confirmPIN = prompt("أكد رقم PIN:");
+if (pin !== confirmPIN) {
+  alert("الرقمان غير متطابقين.");
+  return;
+}
+parentPIN = pin;
+localStorage.setItem("uaeTVParentPIN", parentPIN);
 
-    const confirmPIN = prompt("أكد رقم PIN:");
+}
 
-    if (pin !== confirmPIN) {
-      alert("الرقمان غير متطابقين.");
-      return;
-    }
+if (editingProfile) {
+editingProfile.name = name;
+editingProfile.avatar = selectedAvatar;
+editingProfile.isKids = wantsKids;
+} else {
+profiles.push({
+id: Date.now().toString(),
+name,
+avatar: selectedAvatar,
+isKids: wantsKids
+});
+}
 
-    parentPIN = pin;
-
-    localStorage.setItem("uaeTVParentPIN", parentPIN);
-  }
-
-  if (editingProfile) {
-    editingProfile.name = name;
-    editingProfile.avatar = selectedAvatar;
-    editingProfile.isKids = wantsKids;
-  } else {
-    profiles.push({
-      id: Date.now().toString(),
-      name: name,
-      avatar: selectedAvatar,
-      isKids: wantsKids
-    });
-  }
-
-  saveProfiles();
-  closeProfileForm();
-  displayProfiles();
+saveProfiles();
+closeProfileForm();
+displayProfiles();
 });
 
-// زر إضافة ملف شخصي
-addProfileBtn.addEventListener("click", () => {
-  if (profiles.length >= 6) {
-    alert("الحد الأقصى 6 ملفات شخصية.");
-    return;
-  }
+addProfileBtn.addEventListener(“click”, () => {
+if (profiles.length >= 6) {
+alert(“الحد الأقصى 6 ملفات شخصية.”);
+return;
+}
 
-  openProfileForm();
+openProfileForm();
 });
 
-// زر إلغاء
-cancelProfileBtn.addEventListener("click", closeProfileForm);
+cancelProfileBtn.addEventListener(“click”, closeProfileForm);
 
-// تعديل ملف شخصي
 function editProfile(id) {
-  const profile = profiles.find(item => item.id === id);
-
-  if (profile) {
-    openProfileForm(profile);
-  }
+const profile = profiles.find(item => item.id === id);
+if (profile) openProfileForm(profile);
 }
 
 // ===============================
@@ -290,51 +239,45 @@ function editProfile(id) {
 // ===============================
 
 function selectProfile(id) {
-  currentProfile = id;
+currentProfile = id;
+localStorage.setItem(“uaeTVCurrentProfile”, id);
 
-  localStorage.setItem("uaeTVCurrentProfile", id);
+profilesScreen.hidden = true;
+homeScreen.hidden = false;
 
-  profilesScreen.hidden = true;
-  homeScreen.hidden = false;
+const profile = getCurrentProfile();
 
-  const profile = getCurrentProfile();
+const oldBanner = document.querySelector(”.kids-banner”);
+if (oldBanner) oldBanner.remove();
 
-  const oldBanner = document.querySelector(".kids-banner");
-
-  if (oldBanner) {
-    oldBanner.remove();
-  }
-
-  if (profile && profile.isKids) {
-    const banner = document.createElement("div");
-
-    banner.className = "kids-banner";
-    banner.textContent = "🧒 أنت الآن في وضع الأطفال";
-
-    homeScreen.querySelector("main").prepend(banner);
-  }
-
-  displayMovies(movies);
-  displaySeries(series);
+if (profile && profile.isKids) {
+const banner = document.createElement(“div”);
+banner.className = “kids-banner”;
+banner.textContent = “🧒 أنت الآن في وضع الأطفال”;
+homeScreen.querySelector(“main”).prepend(banner);
 }
 
-// تغيير الملف الشخصي
-switchProfileBtn.addEventListener("click", () => {
-  const profile = getCurrentProfile();
+displayMovies(movies);
+displaySeries(series);
+}
 
-  if (profile && profile.isKids) {
-    const pin = prompt("أدخل PIN ولي الأمر للخروج من وضع الأطفال:");
+switchProfileBtn.addEventListener(“click”, () => {
+const profile = getCurrentProfile();
 
-    if (pin !== parentPIN) {
-      alert("رقم PIN غير صحيح.");
-      return;
-    }
-  }
+if (profile && profile.isKids) {
+const pin = prompt(“أدخل PIN ولي الأمر للخروج من وضع الأطفال:”);
 
-  homeScreen.hidden = true;
-  profilesScreen.hidden = false;
+if (pin !== parentPIN) {
+  alert("رقم PIN غير صحيح.");
+  return;
+}
 
-  displayProfiles();
+}
+
+homeScreen.hidden = true;
+profilesScreen.hidden = false;
+
+displayProfiles();
 });
 
 // ===============================
@@ -342,37 +285,37 @@ switchProfileBtn.addEventListener("click", () => {
 // ===============================
 
 function displayMovies(list) {
-  if (!moviesContainer) return;
+if (!moviesContainer) return;
 
-  const profile = getCurrentProfile();
+const profile = getCurrentProfile();
 
-  if (profile && profile.isKids) {
-    list = list.filter(movie => movie.kidsSafe);
-  }
+if (profile && profile.isKids) {
+list = list.filter(movie => movie.kidsSafe);
+}
 
-  if (!list.length) {
-    moviesContainer.innerHTML = "<p>ما حصلنا أفلام.</p>";
-    return;
-  }
+if (!list.length) {
+moviesContainer.innerHTML = “ما حصلنا أفلام.”;
+return;
+}
 
-  moviesContainer.innerHTML = list.map((movie, index) => `
-    <div class="movie" data-index="${index}">
-      <img src="${movie.image}" alt="${movie.title}">
-      <h3>${movie.title}</h3>
-      <p>${movie.year}</p>
-    </div>
-  `).join("");
+moviesContainer.innerHTML = “”;
 
-  moviesContainer.querySelectorAll(".movie").forEach(card => {
-    card.addEventListener("click", () => {
-      const index = Number(card.dataset.index);
-      const movie = list[index];
+list.forEach(movie => {
+const card = document.createElement(“div”);
+card.className = “movie”;
 
-      if (movie) {
-        openMovie(movie);
-      }
-    });
-  });
+const img = document.createElement("img");
+img.src = movie.image || "";
+img.alt = movie.title || "";
+const title = document.createElement("h3");
+title.textContent = movie.title || "";
+const year = document.createElement("p");
+year.textContent = movie.year || "";
+card.append(img, title, year);
+card.addEventListener("click", () => openMovie(movie));
+moviesContainer.appendChild(card);
+
+});
 }
 
 // ===============================
@@ -380,106 +323,126 @@ function displayMovies(list) {
 // ===============================
 
 function displaySeries(list) {
-  if (!seriesContainer) return;
+if (!seriesContainer) return;
 
-  if (!list.length) {
-    seriesContainer.innerHTML = "<p>سيتم إضافة المسلسلات قريباً.</p>";
-    return;
-  }
+const profile = getCurrentProfile();
 
-  seriesContainer.innerHTML = list.map((item, index) => `
-    <div class="movie">
-      <img src="${item.image}" alt="${item.title}">
-      <h3>${item.title}</h3>
-      <p>${item.year}</p>
-    </div>
-  `).join("");
+if (profile && profile.isKids) {
+list = list.filter(item => item.kidsSafe);
+}
+
+if (!list.length) {
+seriesContainer.innerHTML = “سيتم إضافة المسلسلات قريباً.”;
+return;
+}
+
+seriesContainer.innerHTML = “”;
+
+list.forEach(item => {
+const card = document.createElement(“div”);
+card.className = “movie”;
+
+const img = document.createElement("img");
+img.src = item.image || "";
+img.alt = item.title || "";
+const title = document.createElement("h3");
+title.textContent = item.title || "";
+const year = document.createElement("p");
+year.textContent = item.year || "";
+card.append(img, title, year);
+card.addEventListener("click", () => openMovie(item));
+seriesContainer.appendChild(card);
+
+});
 }
 
 // ===============================
-// تفاصيل الفيلم
+// تفاصيل الفيلم أو المسلسل
 // ===============================
 
-function openMovie(movie) {
-  movieDetails.innerHTML = `
-    <img src="${movie.image}" alt="">
-    <h2></h2>
-    <p></p>
-    <p></p>
-    <button id="watchMovie">▶ مشاهدة الفيلم</button>
-  `;
+function openMovie(item) {
+movieDetails.innerHTML = <img src="" alt=""> <h2></h2> <p></p> <p></p> <button id="watchMovie">▶ مشاهدة</button>;
 
-  movieDetails.querySelector("h2").textContent = movie.title;
+const img = movieDetails.querySelector(“img”);
+img.src = item.image || “”;
 
-  movieDetails.querySelectorAll("p")[0].textContent =
-    "سنة الإنتاج: " + movie.year;
+movieDetails.querySelector(“h2”).textContent = item.title || “”;
 
-  movieDetails.querySelectorAll("p")[1].textContent =
-    movie.description;
+movieDetails.querySelectorAll(“p”)[0].textContent =
+“سنة الإنتاج: “ + (item.year || “غير محدد”);
 
-  movieModal.hidden = false;
+movieDetails.querySelectorAll(“p”)[1].textContent =
+item.description || “”;
 
-  document.querySelector("#watchMovie").onclick = () => {
-    if (movie.video) {
-      window.open(movie.video, "_blank");
-    } else {
-      alert("سيتم إضافة رابط الفيلم قريباً.");
-    }
-  };
+movieModal.hidden = false;
+
+document.querySelector(”#watchMovie”).onclick = () => {
+if (item.video) {
+window.open(item.video, “_blank”, “noopener,noreferrer”);
+} else {
+alert(“سيتم إضافة رابط المشاهدة قريباً.”);
+}
+};
 }
 
-// إغلاق التفاصيل
-closeModalBtn.addEventListener("click", () => {
-  movieModal.hidden = true;
+closeModalBtn.addEventListener(“click”, () => {
+movieModal.hidden = true;
 });
 
-movieModal.addEventListener("click", event => {
-  if (event.target === movieModal) {
-    movieModal.hidden = true;
-  }
+movieModal.addEventListener(“click”, event => {
+if (event.target === movieModal) movieModal.hidden = true;
 });
 
 // ===============================
 // البحث
 // ===============================
 
-searchInput.addEventListener("input", () => {
-  const query = searchInput.value.trim().toLowerCase();
+searchInput.addEventListener(“input”, () => {
+const query = searchInput.value.trim().toLowerCase();
 
-  const results = movies.filter(movie =>
-    movie.title.toLowerCase().includes(query) ||
-    movie.year.includes(query) ||
-    movie.description.toLowerCase().includes(query)
-  );
+const results = movies.filter(movie =>
+(movie.title || “”).toLowerCase().includes(query) ||
+String(movie.year || “”).includes(query) ||
+(movie.description || “”).toLowerCase().includes(query)
+);
 
-  displayMovies(results);
+displayMovies(results);
 });
 
 // ===============================
 // شاشة البداية
 // ===============================
 
+async function startApp() {
 profilesScreen.hidden = true;
 homeScreen.hidden = true;
 
 displayProfiles();
 
+// تحميل المحتوى قبل عرض الصفحة الرئيسية
+const loaded = await loadContent();
+
+if (!loaded) {
+console.warn(“تعذر تحميل محتوى UAE TV من الخادم.”);
+}
+
 setTimeout(() => {
-  splashScreen.classList.add("hide");
+splashScreen.classList.add(“hide”);
 
-  setTimeout(() => {
-    splashScreen.hidden = true;
-
-    if (
-      currentProfile &&
-      profiles.some(profile => profile.id === currentProfile)
-    ) {
-      selectProfile(currentProfile);
-    } else {
-      profilesScreen.hidden = false;
-      homeScreen.hidden = true;
-    }
-
-  }, 850);
+setTimeout(() => {
+  splashScreen.hidden = true;
+  if (
+    currentProfile &&
+    profiles.some(profile => profile.id === currentProfile)
+  ) {
+    selectProfile(currentProfile);
+  } else {
+    profilesScreen.hidden = false;
+    homeScreen.hidden = true;
+  }
+}, 850);
 
 }, 2500);
+}
+
+startApp();
