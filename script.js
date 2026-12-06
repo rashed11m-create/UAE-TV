@@ -12,6 +12,8 @@ const avatars = [
   "Sara", "Mariam", "Noor", "Omar"
 ];
 
+let currentCategory = "الكل";
+
 function avatarURL(seed) {
   return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
 }
@@ -267,14 +269,18 @@ function selectProfile(id) {
   if (profile && profile.isKids) {
     const banner = document.createElement("div");
     banner.className = "kids-banner";
-    banner.textContent = "🧒 أنت الآن في وضع الأطفال";
+    banner.textContent = "أنت الآن في وضع الأطفال";
 
     const main = homeScreen.querySelector("main");
     if (main) main.prepend(banner);
   }
 
-  displayMovies(movies);
-  displaySeries(series);
+  currentCategory = "الكل";
+
+  if (searchInput) searchInput.value = "";
+
+  updateCategoryButtons();
+  renderContent();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -298,6 +304,77 @@ switchProfileBtn.addEventListener("click", () => {
 });
 
 // ===============================
+// التصنيفات
+// ===============================
+
+function updateCategoryButtons() {
+  document.querySelectorAll(".category-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === currentCategory
+    );
+  });
+}
+
+function setupCategories() {
+  const categoriesList = document.querySelector("#categoriesList");
+
+  if (!categoriesList) return;
+
+  categoriesList.addEventListener("click", event => {
+    const button = event.target.closest(".category-btn");
+
+    if (!button) return;
+
+    currentCategory = button.dataset.category || "الكل";
+
+    updateCategoryButtons();
+    renderContent();
+  });
+}
+
+function matchesCategory(item) {
+  if (currentCategory === "الكل") return true;
+
+  return (item.category || "").trim() === currentCategory;
+}
+
+// ===============================
+// البحث والتصفية
+// ===============================
+
+function matchesSearch(item, query) {
+  if (!query) return true;
+
+  return (
+    (item.title || "").toLowerCase().includes(query) ||
+    String(item.year || "").includes(query) ||
+    (item.description || "").toLowerCase().includes(query)
+  );
+}
+
+function renderContent() {
+  const query = searchInput
+    ? searchInput.value.trim().toLowerCase()
+    : "";
+
+  const filteredMovies = movies.filter(movie =>
+    matchesCategory(movie) && matchesSearch(movie, query)
+  );
+
+  const filteredSeries = series.filter(item =>
+    matchesCategory(item) && matchesSearch(item, query)
+  );
+
+  displayMovies(filteredMovies);
+  displaySeries(filteredSeries);
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", renderContent);
+}
+
+// ===============================
 // عرض الأفلام
 // ===============================
 
@@ -313,7 +390,7 @@ function displayMovies(list) {
   moviesContainer.innerHTML = "";
 
   if (!list.length) {
-    moviesContainer.textContent = "ما حصلنا أفلام.";
+    moviesContainer.textContent = "ما حصلنا أفلام في هذا التصنيف.";
     return;
   }
 
@@ -354,7 +431,7 @@ function displaySeries(list) {
   seriesContainer.innerHTML = "";
 
   if (!list.length) {
-    seriesContainer.textContent = "سيتم إضافة المسلسلات قريباً.";
+    seriesContainer.textContent = "ما حصلنا مسلسلات في هذا التصنيف.";
     return;
   }
 
@@ -389,7 +466,8 @@ function openMovie(item) {
     <h2></h2>
     <p></p>
     <p></p>
-    <button id="watchMovie">▶ مشاهدة</button>
+    <p></p>
+    <button id="watchMovie">مشاهدة</button>
   `;
 
   const img = movieDetails.querySelector("img");
@@ -402,6 +480,9 @@ function openMovie(item) {
 
   movieDetails.querySelectorAll("p")[1].textContent =
     item.description || "";
+
+  movieDetails.querySelectorAll("p")[2].textContent =
+    "التصنيف: " + (item.category || "غير محدد");
 
   movieModal.hidden = false;
 
@@ -425,22 +506,6 @@ movieModal.addEventListener("click", event => {
 });
 
 // ===============================
-// البحث
-// ===============================
-
-searchInput.addEventListener("input", () => {
-  const query = searchInput.value.trim().toLowerCase();
-
-  const results = movies.filter(movie =>
-    (movie.title || "").toLowerCase().includes(query) ||
-    String(movie.year || "").includes(query) ||
-    (movie.description || "").toLowerCase().includes(query)
-  );
-
-  displayMovies(results);
-});
-
-// ===============================
 // التنقل بين الأقسام
 // ===============================
 
@@ -455,15 +520,15 @@ document.querySelectorAll("[data-section]").forEach(button => {
       });
     }
 
-    if (section === "movies" && moviesContainer) {
-      moviesContainer.scrollIntoView({
+    if (section === "movies") {
+      document.querySelector("#moviesSection")?.scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
     }
 
-    if (section === "series" && seriesContainer) {
-      seriesContainer.scrollIntoView({
+    if (section === "series") {
+      document.querySelector("#seriesSection")?.scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
@@ -481,6 +546,8 @@ async function startApp() {
 
   displayProfiles();
 
+  setupCategories();
+
   await loadContent();
 
   setTimeout(() => {
@@ -489,7 +556,6 @@ async function startApp() {
     setTimeout(() => {
       splashScreen.hidden = true;
 
-      // عرض الحسابات دائماً عند فتح الموقع
       homeScreen.hidden = true;
       profilesScreen.hidden = false;
 
