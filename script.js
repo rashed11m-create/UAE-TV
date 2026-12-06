@@ -457,51 +457,177 @@ function displaySeries(list) {
 }
 
 // ===============================
-// تفاصيل المحتوى
+// استخراج رابط يوتيوب
+// ===============================
+
+function getYouTubeID(url) {
+  try {
+    const link = new URL(url);
+
+    const host = link.hostname.replace("www.", "");
+
+    if (host === "youtu.be") {
+      return link.pathname.slice(1).split("/")[0];
+    }
+
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      if (link.pathname.includes("/shorts/")) {
+        return link.pathname.split("/shorts/")[1].split("/")[0];
+      }
+
+      if (link.pathname.includes("/embed/")) {
+        return link.pathname.split("/embed/")[1].split("/")[0];
+      }
+
+      if (link.pathname.includes("/live/")) {
+        return link.pathname.split("/live/")[1].split("/")[0];
+      }
+
+      return link.searchParams.get("v");
+    }
+
+    return null;
+
+  } catch {
+    return null;
+  }
+}
+
+// ===============================
+// تفاصيل المحتوى وتشغيل الفيديو
 // ===============================
 
 function openMovie(item) {
   movieDetails.innerHTML = `
-    <img src="" alt="">
-    <h2></h2>
-    <p></p>
-    <p></p>
-    <p></p>
-    <button id="watchMovie">مشاهدة</button>
+    <h2 id="detailTitle"></h2>
+    <p id="detailYear"></p>
+    <p id="detailDescription"></p>
+    <p id="detailCategory"></p>
+
+    <div id="videoPlayer" style="
+      width:100%;
+      aspect-ratio:16/9;
+      background:#000;
+      margin-top:20px;
+      border-radius:10px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    ">
+      <p style="color:#aaa;text-align:center;padding:15px">
+        اضغط مشاهدة الآن لتشغيل الفيديو
+      </p>
+    </div>
+
+    <button id="watchMovie" style="
+      background:#e50914;
+      color:white;
+      border:0;
+      padding:13px 25px;
+      border-radius:7px;
+      margin-top:15px;
+      cursor:pointer;
+      width:100%;
+      font-size:16px;
+    ">▶ مشاهدة الآن</button>
   `;
 
-  const img = movieDetails.querySelector("img");
-  img.src = item.image || "";
+  document.querySelector("#detailTitle").textContent =
+    item.title || "";
 
-  movieDetails.querySelector("h2").textContent = item.title || "";
-
-  movieDetails.querySelectorAll("p")[0].textContent =
+  document.querySelector("#detailYear").textContent =
     "سنة الإنتاج: " + (item.year || "غير محدد");
 
-  movieDetails.querySelectorAll("p")[1].textContent =
+  document.querySelector("#detailDescription").textContent =
     item.description || "";
 
-  movieDetails.querySelectorAll("p")[2].textContent =
+  document.querySelector("#detailCategory").textContent =
     "التصنيف: " + (item.category || "غير محدد");
 
-  movieModal.hidden = false;
+  const player = document.querySelector("#videoPlayer");
+  const watchButton = document.querySelector("#watchMovie");
 
-  document.querySelector("#watchMovie").onclick = () => {
-    if (item.video) {
-      window.open(item.video, "_blank", "noopener,noreferrer");
+  watchButton.onclick = () => {
+    if (!item.video) {
+      alert("رابط الفيديو غير موجود.");
+      return;
+    }
+
+    const youtubeID = getYouTubeID(item.video);
+
+    // تشغيل يوتيوب داخل الموقع
+    if (youtubeID) {
+      const iframe = document.createElement("iframe");
+
+      iframe.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(youtubeID) +
+        "?autoplay=1&rel=0";
+
+      iframe.title = item.title || "UAE TV Video";
+      iframe.style.width = "100%";
+      iframe.style.height = "100%";
+      iframe.style.border = "0";
+
+      iframe.allow =
+        "autoplay; encrypted-media; picture-in-picture; fullscreen";
+
+      iframe.allowFullscreen = true;
+
+      player.replaceChildren(iframe);
+
     } else {
-      alert("سيتم إضافة رابط المشاهدة قريباً.");
+      // تشغيل الفيديو المباشر مثل MP4
+      const video = document.createElement("video");
+
+      video.src = item.video;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+
+      video.style.width = "100%";
+      video.style.height = "100%";
+      video.style.background = "#000";
+
+      video.onerror = () => {
+        alert("تعذر تشغيل الفيديو. تأكد من رابط الفيديو وصلاحية الوصول إليه.");
+      };
+
+      player.replaceChildren(video);
+
+      video.play().catch(() => {
+        // قد يحتاج المستخدم للضغط على زر التشغيل بسبب إعدادات المتصفح
+      });
     }
   };
+
+  movieModal.hidden = false;
 }
 
-closeModalBtn.addEventListener("click", () => {
+// ===============================
+// إغلاق نافذة التفاصيل
+// ===============================
+
+function closeMovieModal() {
   movieModal.hidden = true;
-});
+
+  const player = document.querySelector("#videoPlayer");
+
+  if (player) {
+    player.replaceChildren();
+  }
+}
+
+closeModalBtn.addEventListener("click", closeMovieModal);
 
 movieModal.addEventListener("click", event => {
   if (event.target === movieModal) {
-    movieModal.hidden = true;
+    closeMovieModal();
   }
 });
 
