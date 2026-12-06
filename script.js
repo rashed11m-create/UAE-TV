@@ -428,36 +428,35 @@ searchInput.addEventListener("input", () => {
 });
 
 // ===============================
-// شاشة البداية
+// شاشة البداية واختيار الحساب
 // ===============================
 
 async function startApp() {
+  // إخفاء القائمة والحسابات أثناء المقدمة
   profilesScreen.hidden = true;
   homeScreen.hidden = true;
 
+  // تحميل الحسابات والمحتوى
   displayProfiles();
-
   await loadContent();
 
+  // عرض المقدمة
   setTimeout(() => {
     splashScreen.classList.add("hide");
 
+    // بعد انتهاء المقدمة، عرض الحسابات دائماً
     setTimeout(() => {
       splashScreen.hidden = true;
 
-      if (
-        currentProfile &&
-        profiles.some(profile => profile.id === currentProfile)
-      ) {
-        selectProfile(currentProfile);
-      } else {
-        profilesScreen.hidden = false;
-        homeScreen.hidden = true;
-      }
+      homeScreen.hidden = true;
+      profilesScreen.hidden = false;
+
+      displayProfiles();
 
     }, 850);
 
   }, 2500);
 }
 
+// تشغيل التطبيق
 startApp();
