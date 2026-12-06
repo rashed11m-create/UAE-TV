@@ -69,6 +69,11 @@ button,input{font-family:inherit}
 .movie h3{font-size:15px;padding:0 10px}
 .movie p{color:#aaa;padding:0 10px 10px;font-size:13px}
 
+/* CONTINUE WATCHING */
+.continue-progress{height:5px;background:#333;margin:0 10px 12px;border-radius:5px;overflow:hidden}
+.continue-progress-fill{height:100%;background:#e50914}
+.continue-label{font-size:12px;color:#aaa;padding:0 10px 5px}
+
 /* PROFILES */
 .screen{min-height:100vh}
 .top-header{padding:25px 5%;border-bottom:1px solid #222}
@@ -95,113 +100,40 @@ button,input{font-family:inherit}
 .kids-banner{background:#173b76;padding:15px;text-align:center}
 
 /* SUBSCRIPTIONS */
-.plans-section{
-  padding:65px 5%;
-  text-align:center;
-  background:linear-gradient(180deg,#101010,#080808);
-  scroll-margin-top:90px;
-}
-.plans-section h2{
-  font-size:32px;
-  margin:0 0 12px;
-}
-.plans-description{
-  color:#aaa;
-  margin-bottom:40px;
-  line-height:1.8;
-}
-.plans-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:22px;
-  max-width:1000px;
-  margin:auto;
-  align-items:stretch;
-}
-.plan-card{
-  background:#191919;
-  border:1px solid #333;
-  border-radius:16px;
-  padding:30px 22px;
-  position:relative;
-  transition:.25s;
-}
-.plan-card:hover{
-  transform:translateY(-6px);
-  border-color:#e50914;
-}
-.plan-card.featured{
-  border:2px solid #e50914;
-  box-shadow:0 0 25px rgba(229,9,20,.13);
-}
-.plan-badge{
-  position:absolute;
-  top:-13px;
-  right:50%;
-  transform:translateX(50%);
-  background:#e50914;
-  color:white;
-  padding:6px 17px;
-  border-radius:20px;
-  font-size:12px;
-  white-space:nowrap;
-}
-.plan-card h3{
-  font-size:23px;
-  margin:10px 0;
-}
-.plan-price{
-  font-size:30px;
-  font-weight:bold;
-  color:#e50914;
-  margin:22px 0;
-  direction:ltr;
-}
-.plan-price small{
-  font-size:13px;
-  color:#aaa;
-  font-weight:normal;
-}
-.plan-card ul{
-  list-style:none;
-  padding:0;
-  margin:20px 0;
-  line-height:2.7;
-  color:#ddd;
-  text-align:right;
-}
-.plan-card li::before{
-  content:"✓";
-  color:#e50914;
-  margin-left:9px;
-  font-weight:bold;
-}
-.plan-card button{
-  width:100%;
-  padding:13px;
-  border:0;
-  border-radius:8px;
-  background:#e50914;
-  color:white;
-  font-size:16px;
-  cursor:pointer;
-  transition:.2s;
-}
-.plan-card button:hover{
-  background:#b80710;
-}
-.plan-card .free-button{
-  background:#333;
-}
-.subscription-note{
-  color:#777;
-  font-size:12px;
-  margin-top:25px;
-  line-height:1.8;
-}
+.plans-section{padding:65px 5%;text-align:center;background:linear-gradient(180deg,#101010,#080808);scroll-margin-top:90px}
+.plans-section h2{font-size:32px;margin:0 0 12px}
+.plans-description{color:#aaa;margin-bottom:40px;line-height:1.8}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:1000px;margin:auto;align-items:stretch}
+.plan-card{background:#191919;border:1px solid #333;border-radius:16px;padding:30px 22px;position:relative;transition:.25s}
+.plan-card:hover{transform:translateY(-6px);border-color:#e50914}
+.plan-card.featured{border:2px solid #e50914;box-shadow:0 0 25px rgba(229,9,20,.13)}
+.plan-badge{position:absolute;top:-13px;right:50%;transform:translateX(50%);background:#e50914;color:white;padding:6px 17px;border-radius:20px;font-size:12px;white-space:nowrap}
+.plan-card h3{font-size:23px;margin:10px 0}
+.plan-price{font-size:30px;font-weight:bold;color:#e50914;margin:22px 0;direction:ltr}
+.plan-price small{font-size:13px;color:#aaa;font-weight:normal}
+.plan-card ul{list-style:none;padding:0;margin:20px 0;line-height:2.7;color:#ddd;text-align:right}
+.plan-card li::before{content:"✓";color:#e50914;margin-left:9px;font-weight:bold}
+.plan-card button{width:100%;padding:13px;border:0;border-radius:8px;background:#e50914;color:white;font-size:16px;cursor:pointer;transition:.2s}
+.plan-card button:hover{background:#b80710}
+.plan-card .free-button{background:#333}
+.subscription-note{color:#777;font-size:12px;margin-top:25px;line-height:1.8}
 
 /* FOOTER */
 .footer{border-top:1px solid #292929;text-align:center;padding:30px 15px;color:#777;font-size:13px}
+
+/* PLAYER */
+.uae-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:12px;margin-top:20px;color:white}
+.uae-player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.uae-player-controls{position:absolute;bottom:0;left:0;right:0;padding:35px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:9px;z-index:3;transition:opacity .25s}
+.uae-player.hide-controls .uae-player-controls{opacity:0;pointer-events:none}
+.uae-player-buttons{display:flex;align-items:center;gap:12px}
+.uae-player button{background:transparent;border:0;color:white;cursor:pointer;font-size:19px;padding:5px;min-width:30px}
+.uae-player-time{font-size:12px;white-space:nowrap}
+.uae-player-progress{width:100%;height:5px;accent-color:#e50914;cursor:pointer}
+.uae-player-spacer{flex:1}
+.uae-player-brand{position:absolute;top:12px;right:14px;z-index:2;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 5px #000;pointer-events:none}
+.uae-player-play-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(229,9,20,.9)!important;font-size:25px!important;z-index:2}
+.uae-player-message{padding:25px;text-align:center;color:#ddd}
 
 /* MOBILE */
 @media(max-width:650px){
@@ -236,9 +168,7 @@ button,input{font-family:inherit}
       </div>
     </div>
     <div class="logo-title">
-      <span>UAE</span>
-      <span>TV</span>
-      <span class="logo-play">▶</span>
+      <span>UAE</span><span>TV</span><span class="logo-play">▶</span>
     </div>
     <p class="logo-tagline">أفلام • مسلسلات • متعة بلا حدود</p>
   </div>
@@ -248,27 +178,18 @@ button,input{font-family:inherit}
 
 <!-- PROFILES -->
 <section id="profilesScreen" class="screen">
-  <header class="top-header">
-    <h1>UAE <span>TV</span></h1>
-  </header>
+  <header class="top-header"><h1>UAE <span>TV</span></h1></header>
 
   <div class="profiles-container">
     <h2>من يشاهد الآن؟</h2>
     <div id="profilesList" class="profiles-list"></div>
 
-    <button id="addProfileBtn" class="primary-btn">
-      + إضافة ملف شخصي
-    </button>
+    <button id="addProfileBtn" class="primary-btn">+ إضافة ملف شخصي</button>
 
     <form id="profileForm" class="profile-form" hidden>
       <input type="text" id="profileName" placeholder="اسم الملف الشخصي" maxlength="20">
       <div class="avatar-picker"></div>
-
-      <label>
-        <input type="checkbox" id="kidsMode">
-        وضع الأطفال
-      </label>
-
+      <label><input type="checkbox" id="kidsMode"> وضع الأطفال</label>
       <br><br>
       <button type="submit" class="primary-btn">حفظ</button>
       <button type="button" id="cancelProfileBtn">إلغاء</button>
@@ -278,30 +199,23 @@ button,input{font-family:inherit}
 
 <!-- HOME -->
 <section id="homeScreen" class="screen" hidden>
-
   <header class="main-header">
     <h1>UAE <span>TV</span></h1>
-
     <nav>
       <button data-section="home">الرئيسية</button>
       <button data-section="movies">الأفلام</button>
       <button data-section="series">المسلسلات</button>
       <button data-section="subscriptions">الاشتراكات</button>
     </nav>
-
     <button id="switchProfileBtn">الحساب</button>
   </header>
 
   <main>
-
     <section class="hero-section">
       <div class="hero-content">
         <span class="hero-label">UAE TV ORIGINAL</span>
         <h2>عالمك الترفيهي يبدأ هنا</h2>
-        <p>
-          اكتشف عالماً من الأفلام والمسلسلات،
-          واستمتع بتجربة مشاهدة مميزة.
-        </p>
+        <p>اكتشف عالماً من الأفلام والمسلسلات، واستمتع بتجربة مشاهدة مميزة.</p>
       </div>
     </section>
 
@@ -309,10 +223,8 @@ button,input{font-family:inherit}
       <input type="search" id="searchInput" placeholder="ابحث عن فيلم أو مسلسل...">
     </div>
 
-    <!-- CATEGORIES -->
     <section class="categories-section">
       <h2 class="categories-title">تصفح حسب التصنيف</h2>
-
       <div class="categories-list" id="categoriesList">
         <button class="category-btn active" data-category="الكل">الكل</button>
         <button class="category-btn" data-category="إماراتي">إماراتي</button>
@@ -323,6 +235,12 @@ button,input{font-family:inherit}
         <button class="category-btn" data-category="رعب">رعب</button>
         <button class="category-btn" data-category="دراما">دراما</button>
       </div>
+    </section>
+
+    <!-- CONTINUE WATCHING -->
+    <section class="content-section" id="continueSection" hidden>
+      <h2>▶ تابع المشاهدة</h2>
+      <div id="continueContainer" class="movies-grid"></div>
     </section>
 
     <section class="content-section" id="moviesSection">
@@ -337,127 +255,25 @@ button,input{font-family:inherit}
 
     <!-- SUBSCRIPTIONS -->
     <section class="plans-section" id="subscriptionsSection">
-
       <h2>اشتراكات UAE TV</h2>
-      <p class="plans-description">
-        اختر الباقة المناسبة لك واستمتع بتجربة مشاهدة مميزة.
-      </p>
+      <p class="plans-description">اختر الباقة المناسبة لك واستمتع بتجربة مشاهدة مميزة.</p>
 
       <div class="plans-grid">
-
-        <!-- FREE -->
         <div class="plan-card">
           <h3>Free</h3>
           <div class="plan-price">مجاناً</div>
-
           <ul>
             <li>الوصول للمحتوى المجاني</li>
             <li>ملف شخصي واحد</li>
             <li>تصفح الأفلام والمسلسلات</li>
             <li>قائمة المفضلة</li>
           </ul>
-
-          <button class="free-button" onclick="alert('أنت تستخدم الباقة المجانية')">
-            الباقة المجانية
-          </button>
+          <button class="free-button" onclick="alert('أنت تستخدم الباقة المجانية')">الباقة المجانية</button>
         </div>
 
-        <!-- MONTHLY -->
         <div class="plan-card featured">
           <span class="plan-badge">الأكثر شعبية</span>
-
           <h3>Premium شهري</h3>
-          <div class="plan-price">
-            19.99 <small>AED / شهرياً</small>
-          </div>
-
+          <div class="plan-price">19.99 <small>AED / شهرياً</small></div>
           <ul>
-            <li>جميع مميزات الباقة المجانية</li>
-            <li>مشاهدة بدون إعلانات</li>
-            <li>عدة ملفات شخصية</li>
-            <li>قسم الأطفال</li>
-            <li>قائمة مفضلة</li>
-          </ul>
-
-          <button onclick="alert('الاشتراك والدفع غير متاحين حالياً')">
-            اشترك الآن
-          </button>
-        </div>
-
-        <!-- YEARLY -->
-        <div class="plan-card">
-          <h3>Premium سنوي</h3>
-
-          <div class="plan-price">
-            179.99 <small>AED / سنوياً</small>
-          </div>
-
-          <ul>
-            <li>جميع مميزات Premium</li>
-            <li>اشتراك لمدة سنة</li>
-            <li>عدة ملفات شخصية</li>
-            <li>مشاهدة بدون إعلانات</li>
-            <li>قسم الأطفال</li>
-          </ul>
-
-          <button onclick="alert('الاشتراك والدفع غير متاحين حالياً')">
-            اشترك الآن
-          </button>
-        </div>
-
-      </div>
-
-      <p class="subscription-note">
-        الباقات والأسعار تجريبية حالياً. الاشتراكات والدفع غير مفعّلين.
-      </p>
-
-    </section>
-
-  </main>
-
-  <footer class="footer">
-    <h3>UAE <span style="color:#e50914">TV</span></h3>
-    <p>من الإمارات إلى العالم</p>
-    <p>جميع الحقوق محفوظة © UAE TV</p>
-  </footer>
-
-</section>
-
-<!-- MODAL -->
-<div id="movieModal" class="modal" hidden>
-  <div class="modal-content">
-    <button id="closeModalBtn">✕</button>
-    <div id="movieDetails"></div>
-  </div>
-</div>
-
-</div>
-
-<script src="script.js"></script>
-
-<!-- SUBSCRIPTIONS NAVIGATION -->
-<script>
-document.addEventListener("DOMContentLoaded", function(){
-
-  const subscriptionButton = document.querySelector(
-    '[data-section="subscriptions"]'
-  );
-
-  const subscriptionsSection = document.getElementById(
-    "subscriptionsSection"
-  );
-
-  if(subscriptionButton && subscriptionsSection){
-    subscriptionButton.addEventListener("click", function(){
-      subscriptionsSection.scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-      });
-    });
-  }
-
-});
-</script>
-
-</body>
-</html>
+            <li
